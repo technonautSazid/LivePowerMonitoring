@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-def accounts(request):
-    return HttpResponse("This is the accounts page.")
-def contact(request):
-    return HttpResponse("Contact us at example@email.com")
+from django.shortcuts import render
+def home(request):
+    #return HttpResponse("Contact us at example@email.com")
+    return render(request, 'index.html')

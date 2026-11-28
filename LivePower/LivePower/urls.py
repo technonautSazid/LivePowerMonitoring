@@ -4,6 +4,8 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('contact/', views.contact),
-    path('fg/', include('accounts.urls')),
+    #path('contact/', views.contact),
+    path('accounts/', include('accounts.urls')),
+    path('', views.home)
+
 ]
