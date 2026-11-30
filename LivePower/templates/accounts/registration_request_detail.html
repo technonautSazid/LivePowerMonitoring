@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Registration Request | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">ADMINISTRATION / REGISTRATION REQUESTS</span>
+        <h1>Request details</h1>
+        <p>Review applicant information and requested access.</p>
+    </div>
+    <a class="btn btn-outline-secondary edit-user-button" href="{% url 'accounts:registration_request_list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to requests</a>
+</div>
+<div class="registration-detail-layout">
+    <section class="content-panel registration-detail-panel" aria-labelledby="applicantDetailsTitle">
+        <div class="user-table-heading registration-detail-heading">
+            <div><h2 id="applicantDetailsTitle">{{ registration.full_name }}</h2><p>Submitted {{ registration.created_at|date:"M j, Y · H:i" }}</p></div>
+            <span class="status-badge status-{{ registration.status }}"><span class="status-dot"></span>{{ registration.get_status_display }}</span>
+        </div>
+        <dl class="registration-detail-grid">
+            <div><dt>Username</dt><dd>{{ registration.username }}</dd></div>
+            <div><dt>Email address</dt><dd>{{ registration.email }}</dd></div>
+            <div><dt>Phone number</dt><dd>{{ registration.phone_number }}</dd></div>
+            <div><dt>Requested role</dt><dd>{{ registration.get_requested_role_display }}</dd></div>
+            <div class="registration-detail-wide"><dt>Address</dt><dd>{{ registration.address|default:"Not provided"|linebreaksbr }}</dd></div>
+            <div class="registration-detail-wide"><dt>Reason for registration</dt><dd>{{ registration.reason|default:"Not provided"|linebreaksbr }}</dd></div>
+            {% if registration.reviewed_at %}
+                <div><dt>Reviewed</dt><dd>{{ registration.reviewed_at|date:"M j, Y · H:i" }}</dd></div>
+                <div><dt>Reviewed by</dt><dd>{{ registration.reviewed_by.get_full_name|default:registration.reviewed_by.username|default:"Administrator" }}</dd></div>
+            {% endif %}
+        </dl>
+        {% if registration.status == "pending" %}
+            <div class="registration-detail-actions">
+                <form method="post" action="{% url 'accounts:approve_registration_request' registration.pk %}" data-confirm-action data-confirm-message="Approve this request and create an active user account?">
+                    {% csrf_token %}
+                    <button class="btn btn-success" type="submit"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Approve and create account</button>
+                </form>
+                <form method="post" action="{% url 'accounts:reject_registration_request' registration.pk %}" data-confirm-action data-confirm-message="Reject this registration request?">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-danger" type="submit"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject request</button>
+                </form>
+            </div>
+        {% endif %}
+    </section>
+    <aside class="form-aside registration-security-note">
+        <span class="form-aside-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+        <h2>Secure account approval</h2>
+        <p>Passwords are never shown here. Approval creates an active user with the applicant's requested role; rejection creates no user account.</p>
+        <div class="form-aside-divider"></div>
+        <span class="form-aside-note"><i class="bi bi-person-check" aria-hidden="true"></i>Only System Administrators with review permission can approve or reject requests.</span>
+    </aside>
+</div>
+{% endblock %}

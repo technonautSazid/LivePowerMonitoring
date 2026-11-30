@@ -1,0 +1,64 @@
+<header class="topbar">
+    <div class="topbar-start">
+        {% if user.is_authenticated %}
+            <button
+                class="sidebar-toggle"
+                id="sidebarToggle"
+                type="button"
+                aria-label="Toggle sidebar"
+                aria-controls="appSidebar"
+                aria-expanded="true"
+                data-sidebar-toggle
+            >
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+        {% endif %}
+        <a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard:redirect' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+            <span class="brand-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+            <span class="brand-copy">
+                <strong>Live Power</strong>
+                <span>Monitoring System</span>
+            </span>
+        </a>
+        {% if user.is_authenticated %}
+            <span class="environment-chip"><span class="environment-dot"></span>Phase 1 workspace</span>
+        {% endif %}
+    </div>
+    {% if user.is_authenticated %}
+        <div class="topbar-end">
+            <div class="topbar-user">
+                <span class="topbar-username">{{ user.get_full_name|default:user.username }}</span>
+                <span class="topbar-role">{{ user.get_role_display }}</span>
+            </div>
+            <div class="dropdown">
+                <button
+                    class="profile-trigger dropdown-toggle"
+                    id="profileMenu"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="Open profile menu"
+                >
+                    <span class="profile-initial" aria-hidden="true">{{ user.username|first|upper }}</span>
+                    <i class="bi bi-chevron-down profile-chevron" aria-hidden="true"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end profile-menu" aria-labelledby="profileMenu">
+                    <li class="dropdown-header">
+                        <span class="profile-menu-name">{{ user.get_full_name|default:user.username }}</span>
+                        <span class="profile-menu-role">{{ user.get_role_display }}</span>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person-vcard" aria-hidden="true"></i>My profile</a></li>
+                    <li>
+                        <form method="post" action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button class="dropdown-item dropdown-logout" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sign out</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    {% else %}
+        <a class="btn btn-primary btn-sm topbar-sign-in" href="{% url 'accounts:login' %}">Sign in <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i></a>
+    {% endif %}
+</header>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Line Man / Field Technician Dashboard | Live Power Monitoring System{% endblock %}
+{% block content %}
+    {% include "dashboards/dashboard_home.html" %}
+    <div class="row g-3 metric-grid">
+        {% include "dashboards/partials/metric_card.html" with card_title="Assigned work" card_value="No data available" card_note="Work assignment is under development" card_icon="bi-clipboard2-check" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Pending maintenance" card_value="No data available" card_note="Maintenance management is under development" card_icon="bi-wrench-adjustable" card_tone="tone-amber" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Completed maintenance" card_value="No data available" card_note="No work history is available" card_icon="bi-check2-circle" card_tone="tone-teal" only %}
+    </div>
+    <div class="row g-3 dashboard-panels">
+        <div class="col-lg-8">
+            <section class="content-panel h-100">
+                <div class="panel-heading"><div><span class="panel-kicker">FIELD OPERATIONS</span><h2>Field activity</h2></div><i class="bi bi-person-workspace panel-heading-icon" aria-hidden="true"></i></div>
+                <div class="empty-state empty-state-large"><span class="empty-state-icon"><i class="bi bi-clipboard2" aria-hidden="true"></i></span><strong>No data available</strong><span>Assigned work and field activity are under development.</span></div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="content-panel h-100 safety-panel">
+                <span class="safety-icon"><i class="bi bi-cone-striped" aria-hidden="true"></i></span>
+                <span class="panel-kicker">PHASE 1</span>
+                <h2>Maintenance tools are not active</h2>
+                <p>Maintenance workflows will be introduced in a later development phase.</p>
+            </section>
+        </div>
+    </div>
+{% endblock %}

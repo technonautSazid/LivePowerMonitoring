@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Request access | Live Power Monitoring System{% endblock %}
+{% block content %}
+<section class="login-layout registration-layout" aria-labelledby="registrationTitle">
+    <div class="login-visual">
+        <div class="login-visual-grid" aria-hidden="true"></div>
+        <div class="login-brand-lockup">
+            <span class="login-brand-icon"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
+            <span><strong>LIVE POWER</strong><small>MONITORING SYSTEM</small></span>
+        </div>
+        <div class="login-visual-copy">
+            <span class="login-eyebrow"><span class="login-eyebrow-dot"></span>REQUEST AUTHORIZED ACCESS</span>
+            <h1>Join the utility workspace.</h1>
+            <p>Submit your details for review. An account is created only after a System Administrator approves your request.</p>
+        </div>
+        <div class="login-visual-footer"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Requests are reviewed by the System Administrator</span></div>
+        <span class="login-orbit login-orbit-one" aria-hidden="true"></span>
+        <span class="login-orbit login-orbit-two" aria-hidden="true"></span>
+    </div>
+    <div class="login-panel registration-panel">
+        <div class="login-card registration-card">
+            <div class="login-card-heading">
+                <span class="login-card-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+                <span class="eyebrow">REGISTRATION REQUEST</span>
+                <h2 id="registrationTitle">Request an account</h2>
+                <p>Provide your information and requested role. Your account will remain pending until approved.</p>
+            </div>
+            <nav class="auth-tabs" aria-label="Account options">
+                <a class="auth-tab" href="{% url 'accounts:login' %}">Login</a>
+                <a class="auth-tab is-current" href="{% url 'accounts:register' %}" aria-current="page">Register</a>
+            </nav>
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger login-error" role="alert">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                    <span>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</span>
+                </div>
+            {% endif %}
+            <form method="post" class="registration-form" data-validate-form novalidate>
+                {% csrf_token %}
+                <div class="registration-fields">
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+                        {{ form.full_name }}
+                        {% for error in form.full_name.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                        {{ form.username }}
+                        {% for error in form.username.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+                        {{ form.phone_number }}
+                        {% for error in form.phone_number.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field registration-field-wide">
+                        <label class="form-label" for="{{ form.requested_role.id_for_label }}">{{ form.requested_role.label }}</label>
+                        {{ form.requested_role }}
+                        {% for error in form.requested_role.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                        <div class="registration-password-wrap">
+                            {{ form.password }}
+                            <button class="password-toggle" type="button" data-password-toggle data-target="{{ form.password.id_for_label }}" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        </div>
+                        {% for error in form.password.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.confirm_password.id_for_label }}">{{ form.confirm_password.label }}</label>
+                        <div class="registration-password-wrap">
+                            {{ form.confirm_password }}
+                            <button class="password-toggle" type="button" data-password-toggle data-target="{{ form.confirm_password.id_for_label }}" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                        </div>
+                        {% for error in form.confirm_password.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field registration-field-wide">
+                        <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }} <span class="optional-label">Optional</span></label>
+                        {{ form.address }}
+                        {% for error in form.address.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field registration-field-wide">
+                        <label class="form-label" for="{{ form.reason.id_for_label }}">{{ form.reason.label }} <span class="optional-label">Optional</span></label>
+                        {{ form.reason }}
+                        {% for error in form.reason.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+                <button class="btn btn-primary login-submit registration-submit" type="submit">
+                    Submit registration request <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+            <div class="login-support"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Public requests cannot create a System Administrator account.</span></div>
+            <div class="login-mobile-brand">Live Power Monitoring System <span>·</span> Request access</div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/login.js' %}" defer></script>
+{% endblock %}

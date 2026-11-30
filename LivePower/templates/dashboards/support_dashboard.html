@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Customer Support Officer Dashboard | Live Power Monitoring System{% endblock %}
+{% block content %}
+    {% include "dashboards/dashboard_home.html" %}
+    <div class="row g-3 metric-grid">
+        {% include "dashboards/partials/metric_card.html" with card_title="Total complaints" card_value="No data available" card_note="Complaint tracking is under development" card_icon="bi-chat-left-text" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Pending complaints" card_value="No data available" card_note="Complaint tracking is under development" card_icon="bi-hourglass-split" card_tone="tone-amber" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Resolved complaints" card_value="No data available" card_note="No resolution history is available" card_icon="bi-check2-circle" card_tone="tone-teal" only %}
+    </div>
+    <section class="content-panel dashboard-panels">
+        <div class="panel-heading"><div><span class="panel-kicker">CUSTOMER SUPPORT</span><h2>Recent complaint activity</h2></div><span class="panel-tag"><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>Placeholder</span></div>
+        <div class="empty-state empty-state-large"><span class="empty-state-icon"><i class="bi bi-inbox" aria-hidden="true"></i></span><strong>No data available</strong><span>Complaint activity will appear when the module is developed.</span></div>
+    </section>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}User Management | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">ADMINISTRATION / ACCESS CONTROL</span>
+        <h1>User management</h1>
+        <p>Manage user accounts, assigned roles, and activation status.</p>
+    </div>
+    <a class="btn btn-primary create-user-button" href="{% url 'accounts:user_create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Create user</a>
+</div>
+<section class="content-panel user-management-panel" aria-labelledby="usersTitle">
+    <div class="user-table-heading">
+        <div><h2 id="usersTitle">Registered users</h2><p>Only a System Administrator can manage these accounts.</p></div>
+        <span class="table-security"><i class="bi bi-shield-lock" aria-hidden="true"></i>Administrator access</span>
+    </div>
+    <div class="user-filters" role="search" aria-label="Filter users">
+        <label class="user-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search by username or email</span>
+            <input id="userSearch" type="search" placeholder="Search username or email" autocomplete="off" aria-controls="userTable">
+        </label>
+        <label class="filter-select">
+            <span class="visually-hidden">Filter by role</span>
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <select id="roleFilter" aria-label="Filter users by role">
+                <option value="">All roles</option>
+                <option value="system_administrator">System Administrator</option>
+                <option value="agm_dgm">AGM / DGM</option>
+                <option value="electrical_engineer">Electrical Engineer</option>
+                <option value="field_technician">Line Man / Field Technician</option>
+                <option value="customer_support_officer">Customer Support Officer</option>
+                <option value="electricity_consumer">Electricity Consumer / Customer</option>
+                <option value="monitoring_team">Monitoring Team</option>
+            </select>
+        </label>
+        <label class="filter-select">
+            <span class="visually-hidden">Filter by account status</span>
+            <i class="bi bi-toggle-on" aria-hidden="true"></i>
+            <select id="statusFilter" aria-label="Filter users by status">
+                <option value="">All statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </label>
+    </div>
+    <div class="table-responsive user-table-wrap">
+        <table class="table user-table align-middle" id="userTable">
+            <thead>
+                <tr><th scope="col">User</th><th scope="col">Email address</th><th scope="col">Assigned role</th><th scope="col">Account status</th><th scope="col" class="text-end">Action</th></tr>
+            </thead>
+            <tbody id="userTableBody">
+                {% for managed_user in users %}
+                    <tr data-user-row data-role="{{ managed_user.role }}" data-status="{% if managed_user.is_active %}active{% else %}inactive{% endif %}">
+                        <td>
+                            <span class="table-user">
+                                <span class="table-user-avatar" aria-hidden="true">{{ managed_user.username|first|upper }}</span>
+                                <span><strong>{{ managed_user.username }}</strong><small>{% if managed_user.first_name or managed_user.last_name %}{{ managed_user.get_full_name }}{% else %}System account{% endif %}</small></span>
+                            </span>
+                        </td>
+                        <td class="user-email">{{ managed_user.email|default:"No email provided" }}</td>
+                        <td><span class="role-badge">{{ managed_user.get_role_display }}</span></td>
+                        <td><span class="status-badge {% if managed_user.is_active %}status-active{% else %}status-inactive{% endif %}"><span class="status-dot"></span>{% if managed_user.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-secondary edit-user-button" href="{% url 'accounts:user_update' managed_user.pk %}" aria-label="Edit {{ managed_user.username }}">Edit account <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i></a></td>
+                    </tr>
+                {% empty %}
+                    <tr data-empty-row><td class="table-empty" colspan="5"><i class="bi bi-people" aria-hidden="true"></i><strong>No user accounts yet</strong><span>Create an account to give an authorized person access.</span></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="filter-empty d-none" id="filterEmpty" role="status">No users match these filters.</div>
+    <div class="user-table-footer"><span>Account passwords are stored using Django’s password hashing.</span><span class="table-footer-mark"><i class="bi bi-lock-fill" aria-hidden="true"></i>Secure user directory</span></div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}System Administrator Dashboard | Live Power Monitoring System{% endblock %}
+{% block content %}
+    {% include "dashboards/dashboard_home.html" %}
+    <div class="row g-3 metric-grid">
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Total requests" card_value=registration_request_counts.total card_note="All submitted requests" card_icon="bi-person-lines-fill" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Pending requests" card_value=registration_request_counts.pending card_note="Awaiting administrator review" card_icon="bi-hourglass-split" card_tone="tone-amber" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Approved requests" card_value=registration_request_counts.approved card_note="Access has been granted" card_icon="bi-person-check" card_tone="tone-teal" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Rejected requests" card_value=registration_request_counts.rejected card_note="Requests declined" card_icon="bi-person-x" card_tone="tone-violet" only %}
+    </div>
+    <div class="row g-3 dashboard-panels">
+        <div class="col-xl-7">
+            <section class="content-panel h-100">
+                <div class="panel-heading">
+                    <div><span class="panel-kicker">ACCESS CONTROL</span><h2>User and request management</h2></div>
+                    <a class="btn btn-primary btn-sm" href="{% url 'accounts:user_list' %}"><i class="bi bi-people me-1" aria-hidden="true"></i>Manage users</a>
+                </div>
+                <p class="panel-description">Manage approved accounts and review public registration requests before account access is granted.</p>
+                <div class="panel-link-row"><span class="panel-icon tone-blue"><i class="bi bi-shield-lock" aria-hidden="true"></i></span><span><strong>Administrator-controlled access</strong><small>Account management is restricted to the System Administrator role.</small></span><i class="bi bi-arrow-up-right ms-auto" aria-hidden="true"></i></div>
+                <a class="panel-link-row registration-dashboard-link" href="{% url 'accounts:registration_request_list' %}"><span class="panel-icon tone-teal"><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span><span><strong>Registration requests</strong><small>{{ registration_request_counts.pending }} pending request{{ registration_request_counts.pending|pluralize }} require review.</small></span><i class="bi bi-arrow-up-right ms-auto" aria-hidden="true"></i></a>
+            </section>
+        </div>
+        <div class="col-xl-5">
+            <section class="content-panel h-100">
+                <div class="panel-heading"><div><span class="panel-kicker">SYSTEM</span><h2>Recent system activity</h2></div><i class="bi bi-clock-history panel-heading-icon" aria-hidden="true"></i></div>
+                <div class="overview-list registration-count-list">
+                    <div class="overview-row"><span class="overview-icon tone-teal"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span><strong>Approved requests</strong><small>Registration requests approved</small></span><span class="overview-status">{{ registration_request_counts.approved }}</span></div>
+                    <div class="overview-row"><span class="overview-icon tone-amber"><i class="bi bi-x-circle" aria-hidden="true"></i></span><span><strong>Rejected requests</strong><small>Registration requests rejected</small></span><span class="overview-status">{{ registration_request_counts.rejected }}</span></div>
+                </div>
+                <div class="empty-state empty-state-compact"><span class="empty-state-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span><strong>No activity data available</strong><span>System activity history is under development.</span></div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

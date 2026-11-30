@@ -1,0 +1,55 @@
+<aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+    <div class="sidebar-inner">
+        <a class="sidebar-brand" href="{% url 'dashboard:redirect' %}" aria-label="Live Power Monitoring System dashboard">
+            <span class="sidebar-brand-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+            <span class="sidebar-brand-copy"><strong>Live Power</strong><small>MONITORING SYSTEM</small></span>
+        </a>
+        <div class="sidebar-section-label">Workspace</div>
+        <nav class="sidebar-nav" aria-label="Workspace">
+            <a
+                class="sidebar-link {% if request.resolver_match.url_name == 'admin' or request.resolver_match.url_name == 'agm' or request.resolver_match.url_name == 'engineer' or request.resolver_match.url_name == 'technician' or request.resolver_match.url_name == 'support' or request.resolver_match.url_name == 'consumer' or request.resolver_match.url_name == 'monitoring' %}is-active{% endif %}"
+                href="{% url 'dashboard:redirect' %}"
+                {% if request.resolver_match.url_name == 'admin' or request.resolver_match.url_name == 'agm' or request.resolver_match.url_name == 'engineer' or request.resolver_match.url_name == 'technician' or request.resolver_match.url_name == 'support' or request.resolver_match.url_name == 'consumer' or request.resolver_match.url_name == 'monitoring' %}aria-current="page"{% endif %}
+            >
+                <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>Dashboard</span>
+            </a>
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}" href="{% url 'accounts:profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>
+                <i class="bi bi-person-vcard" aria-hidden="true"></i><span>Profile</span>
+            </a>
+            {% if is_system_administrator %}
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %}is-active{% endif %}" href="{% url 'accounts:user_list' %}" {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %}aria-current="page"{% endif %}>
+                    <i class="bi bi-people" aria-hidden="true"></i><span>User Management</span>
+                </a>
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'registration_request_list' or request.resolver_match.url_name == 'registration_request_detail' or request.resolver_match.url_name == 'approve_registration_request' or request.resolver_match.url_name == 'reject_registration_request' %}is-active{% endif %}" href="{% url 'accounts:registration_request_list' %}" {% if request.resolver_match.url_name == 'registration_request_list' or request.resolver_match.url_name == 'registration_request_detail' or request.resolver_match.url_name == 'approve_registration_request' or request.resolver_match.url_name == 'reject_registration_request' %}aria-current="page"{% endif %}>
+                    <i class="bi bi-person-lines-fill" aria-hidden="true"></i><span>Registration Requests</span>
+                </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-section-label sidebar-section-modules">Operations</div>
+        <nav class="sidebar-nav" aria-label="System modules">
+            {% for slug, title in navigation_modules %}
+                <a class="sidebar-link {% if request.resolver_match.url_name == slug %}is-active{% endif %}" href="{% url 'dashboard:'|add:slug %}" {% if request.resolver_match.url_name == slug %}aria-current="page"{% endif %}>
+                    <i class="bi {% if slug == 'substations' %}bi-broadcast-pin{% elif slug == 'feeders' %}bi-diagram-3{% elif slug == 'faults' %}bi-exclamation-triangle{% elif slug == 'maintenance' %}bi-tools{% elif slug == 'complaints' %}bi-chat-left-text{% elif slug == 'billing' %}bi-receipt{% elif slug == 'notifications' %}bi-bell{% elif slug == 'reports' %}bi-bar-chart-line{% else %}bi-sliders{% endif %}" aria-hidden="true"></i>
+                    <span>{{ title }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <span class="sidebar-user-avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+            <span class="sidebar-user-copy">
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                <span>{{ user.get_role_display }}</span>
+            </span>
+        </div>
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="sidebar-link sidebar-logout" type="submit">
+                <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Sign out</span>
+            </button>
+        </form>
+    </div>
+</aside>

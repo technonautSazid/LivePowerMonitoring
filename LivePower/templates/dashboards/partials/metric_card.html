@@ -1,0 +1,11 @@
+<div class="{{ card_column|default:'col-md-6 col-xl-4' }}">
+    <article class="metric-card">
+        <div class="metric-card-top">
+            <span class="metric-icon {{ card_tone }}"><i class="bi {{ card_icon }}" aria-hidden="true"></i></span>
+            <span class="metric-context">Phase 1</span>
+        </div>
+        <span class="metric-label">{{ card_title }}</span>
+        <strong class="metric-value">{{ card_value|default:"No data available" }}</strong>
+        <span class="metric-note">{{ card_note|default:"Module under development" }}</span>
+    </article>
+</div>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in | Live Power Monitoring System{% endblock %}
+{% block content %}
+<section class="login-layout" aria-labelledby="loginTitle">
+    <div class="login-visual">
+        <div class="login-visual-grid" aria-hidden="true"></div>
+        <div class="login-brand-lockup">
+            <span class="login-brand-icon"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
+            <span><strong>LIVE POWER</strong><small>MONITORING SYSTEM</small></span>
+        </div>
+        <div class="login-visual-copy">
+            <span class="login-eyebrow"><span class="login-eyebrow-dot"></span>SECURE UTILITY WORKSPACE</span>
+            <h1>Clarity for every connection.</h1>
+            <p>A shared, role-based workspace for the people who keep the power network moving.</p>
+        </div>
+        <div class="login-visual-footer"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Protected access · Authorized users only</span></div>
+        <span class="login-orbit login-orbit-one" aria-hidden="true"></span>
+        <span class="login-orbit login-orbit-two" aria-hidden="true"></span>
+    </div>
+    <div class="login-panel">
+        <div class="login-card">
+            <div class="login-card-heading">
+                <span class="login-card-icon"><i class="bi bi-person-lock" aria-hidden="true"></i></span>
+                <span class="eyebrow">ACCOUNT ACCESS</span>
+                <h2 id="loginTitle">Welcome back</h2>
+                <p>Sign in with the account provided by your System Administrator.</p>
+            </div>
+            <nav class="auth-tabs" aria-label="Account options">
+                <a class="auth-tab is-current" href="{% url 'accounts:login' %}" aria-current="page">Login</a>
+                <a class="auth-tab" href="{% url 'accounts:register' %}">Register</a>
+            </nav>
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger login-error" role="alert">
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>{{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            <form method="post" class="login-form" data-validate-form novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+                <div class="login-field">
+                    <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+                    <div class="input-with-icon">
+                        <i class="bi bi-person" aria-hidden="true"></i>
+                        {{ form.username }}
+                    </div>
+                    {% for error in form.username.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="login-field">
+                    <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+                    <div class="input-with-icon password-input-wrap">
+                        <i class="bi bi-key" aria-hidden="true"></i>
+                        {{ form.password }}
+                        <button
+                            class="password-toggle"
+                            type="button"
+                            data-password-toggle
+                            data-target="{{ form.password.id_for_label }}"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        ><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                    {% for error in form.password.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="login-field">
+                    <label class="form-label" for="{{ form.role.id_for_label }}">Role</label>
+                    {{ form.role }}
+                    {% for error in form.role.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                </div>
+                <button class="btn btn-primary login-submit" type="submit">
+                    Sign in <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+            <div class="login-support"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Need access? Contact your System Administrator.</span></div>
+            <div class="login-mobile-brand">Live Power Monitoring System <span>·</span> Secure sign in</div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/login.js' %}" defer></script>
+{% endblock %}

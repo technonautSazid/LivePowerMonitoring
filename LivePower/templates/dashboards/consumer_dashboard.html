@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Electricity Consumer / Customer Dashboard | Live Power Monitoring System{% endblock %}
+{% block content %}
+    {% include "dashboards/dashboard_home.html" %}
+    <div class="consumer-profile content-panel">
+        <span class="consumer-profile-icon"><i class="bi bi-person-circle" aria-hidden="true"></i></span>
+        <div class="consumer-profile-copy"><span class="panel-kicker">CONSUMER PROFILE</span><h2>{{ user.get_full_name|default:user.username }}</h2><p>{{ user.email|default:"No email address provided" }}</p></div>
+        <span class="role-badge ms-auto">{{ user.get_role_display }}</span>
+    </div>
+    <div class="row g-3 dashboard-panels">
+        {% include "dashboards/partials/metric_card.html" with card_title="Electricity consumption" card_value="No data available" card_note="Consumption data is not available in Phase 1" card_icon="bi-lightning" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Current bill" card_value="No data available" card_note="Billing is under development" card_icon="bi-receipt" card_tone="tone-amber" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Payment history" card_value="No data available" card_note="Payment records are not available" card_icon="bi-credit-card" card_tone="tone-teal" only %}
+    </div>
+    <section class="content-panel consumer-action-panel">
+        <div><span class="panel-kicker">NEED ASSISTANCE?</span><h2>Customer complaints</h2><p>Complaint submission is planned for a future phase.</p></div>
+        <a class="btn btn-outline-primary" href="{% url 'dashboard:complaints' %}"><i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>View complaints module</a>
+    </section>
+{% endblock %}

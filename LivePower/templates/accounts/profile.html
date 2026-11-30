@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Profile | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ACCOUNT</span><h1>Profile</h1><p>Your account information and assigned access.</p></div></div>
+<div class="content-card profile-card">
+    <div class="profile-avatar">{{ user.username|first|upper }}</div>
+    <div>
+        <h2>{{ user.get_full_name|default:user.username }}</h2>
+        <p class="text-secondary mb-3">{{ user.email|default:"No email address provided" }}</p>
+        <span class="role-badge">{{ user.get_role_display }}</span>
+        <span class="status-badge {% if user.is_active %}status-active{% else %}status-inactive{% endif %}">{% if user.is_active %}Active{% else %}Inactive{% endif %}</span>
+    </div>
+</div>
+{% endblock %}

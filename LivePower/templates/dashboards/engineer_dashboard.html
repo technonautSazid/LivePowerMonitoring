@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Electrical Engineer Dashboard | Live Power Monitoring System{% endblock %}
+{% block content %}
+    {% include "dashboards/dashboard_home.html" %}
+    <div class="row g-3 metric-grid">
+        {% include "dashboards/partials/metric_card.html" with card_title="Feeder monitoring overview" card_value="No data available" card_note="Feeder monitoring is under development" card_icon="bi-diagram-3" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Electrical parameters" card_value="No data available" card_note="Measurements are not available in Phase 1" card_icon="bi-speedometer2" card_tone="tone-teal" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Fault status" card_value="No data available" card_note="Fault management is under development" card_icon="bi-exclamation-triangle" card_tone="tone-amber" only %}
+    </div>
+    <section class="content-panel dashboard-panels">
+        <div class="panel-heading"><div><span class="panel-kicker">ENGINEERING</span><h2>Technical monitoring</h2></div><span class="panel-tag"><i class="bi bi-tools me-1" aria-hidden="true"></i>Under development</span></div>
+        <div class="technical-grid">
+            <div class="technical-item"><i class="bi bi-lightning-charge" aria-hidden="true"></i><span><strong>Electrical parameters</strong><small>No sensor readings are shown in this phase.</small></span></div>
+            <div class="technical-item"><i class="bi bi-broadcast-pin" aria-hidden="true"></i><span><strong>Substation overview</strong><small>Substation management is under development.</small></span></div>
+            <div class="technical-item"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i><span><strong>Technical events</strong><small>Fault and maintenance modules are under development.</small></span></div>
+        </div>
+    </section>
+{% endblock %}

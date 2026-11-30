@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{% if is_create %}Create user{% else %}Edit user{% endif %} | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">ADMINISTRATION / ACCESS CONTROL</span>
+        <h1>{% if is_create %}Create user account{% else %}Edit user account{% endif %}</h1>
+        <p>{% if is_create %}Add an authorized user and assign their system role.{% else %}Update account information, role, or activation status.{% endif %}</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:user_list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to users</a>
+</div>
+<div class="user-form-layout">
+    <section class="content-panel user-form-panel">
+        <div class="user-table-heading">
+            <div><h2>Account details</h2><p>All changes are processed and validated by Django.</p></div>
+            <span class="form-lock-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+        </div>
+        <form
+            method="post"
+            data-validate-form
+            data-confirm-deactivation="{% if not is_create and managed_user.is_active %}true{% else %}false{% endif %}"
+            novalidate
+        >
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="col-md-6 form-field-wrap" data-form-field {% if field.errors %}data-invalid="true"{% endif %}>
+                        {% if field.name == "is_active" %}
+                            <div class="form-label">Account status</div>
+                            <label class="active-toggle-row" for="{{ field.id_for_label }}">
+                                {{ field }}<span><strong>Account is active</strong><small>Inactive accounts cannot sign in.</small></span>
+                            </label>
+                        {% else %}
+                            <label class="form-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}{% if field.field.required %}<span class="required-mark" aria-label="required">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                        {% endif %}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-light" href="{% url 'accounts:user_list' %}">Cancel</a>
+                <button class="btn btn-primary" type="submit">{% if is_create %}<i class="bi bi-person-plus me-1" aria-hidden="true"></i>Create account{% else %}<i class="bi bi-check2 me-1" aria-hidden="true"></i>Save changes{% endif %}</button>
+            </div>
+        </form>
+    </section>
+    <aside class="form-aside">
+        <div class="form-aside-icon"><i class="bi bi-info-lg" aria-hidden="true"></i></div>
+        <h2>Account access</h2>
+        <p>Assign only the role required for the user’s work. Each role has access to a dedicated dashboard and approved placeholder modules.</p>
+        <div class="form-aside-divider"></div>
+        <div class="form-aside-note"><i class="bi bi-key" aria-hidden="true"></i><span>Passwords are hashed by Django and are never displayed after account creation.</span></div>
+    </aside>
+</div>
+{% endblock %}

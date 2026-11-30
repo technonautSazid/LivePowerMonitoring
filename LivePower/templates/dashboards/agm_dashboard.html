@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}AGM / DGM Dashboard | Live Power Monitoring System{% endblock %}
+{% block content %}
+    {% include "dashboards/dashboard_home.html" %}
+    <div class="row g-3 metric-grid">
+        {% include "dashboards/partials/metric_card.html" with card_title="Overall system status" card_value="No data available" card_note="System overview is under development" card_icon="bi-activity" card_tone="tone-teal" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Total feeders" card_value="No data available" card_note="Feeder summary is under development" card_icon="bi-diagram-3" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Active outage" card_value="No data available" card_note="Outage summary is under development" card_icon="bi-lightning" card_tone="tone-amber" only %}
+    </div>
+    <div class="row g-3 dashboard-panels">
+        <div class="col-lg-7">
+            <section class="content-panel h-100">
+                <div class="panel-heading"><div><span class="panel-kicker">OPERATIONS</span><h2>Feeder performance</h2></div><i class="bi bi-graph-up-arrow panel-heading-icon" aria-hidden="true"></i></div>
+                <div class="chart-placeholder"><div class="chart-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="chart-empty"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><strong>No data available</strong><span>Feeder performance is under development.</span></div></div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="content-panel h-100">
+                <div class="panel-heading"><div><span class="panel-kicker">OVERVIEW</span><h2>Management overview</h2></div></div>
+                <div class="overview-list">
+                    <div class="overview-row"><span class="overview-icon tone-blue"><i class="bi bi-diagram-2" aria-hidden="true"></i></span><span><strong>Network overview</strong><small>Module under development</small></span><span class="overview-status">Not available</span></div>
+                    <div class="overview-row"><span class="overview-icon tone-amber"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span><span><strong>Operational events</strong><small>Module under development</small></span><span class="overview-status">Not available</span></div>
+                    <div class="overview-row"><span class="overview-icon tone-teal"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i></span><span><strong>Management reports</strong><small>Module under development</small></span><span class="overview-status">Not available</span></div>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

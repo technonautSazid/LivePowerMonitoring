@@ -1,0 +1,8 @@
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow"><i class="bi bi-grid-1x2-fill me-1" aria-hidden="true"></i>ROLE WORKSPACE</span>
+        <h1>{{ dashboard_title }}</h1>
+        <p>Welcome, <strong>{{ user.get_full_name|default:user.username }}</strong>. Your assigned role is <strong>{{ user.get_role_display }}</strong>.</p>
+    </div>
+    <span class="placeholder-state"><span class="placeholder-state-dot"></span>Phase 1 · Placeholder data</span>
+</div>

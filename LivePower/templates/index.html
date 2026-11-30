@@ -1,11 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-        <h1>Welcome to LivePower</h1>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Live Power Monitoring System{% endblock %}
+{% block content %}
+<section class="landing-card">
+    <span class="eyebrow">LIVE POWER MONITORING SYSTEM</span>
+    <h1>Welcome to your secure power operations workspace.</h1>
+    <p>Sign in with the account provided by your System Administrator to continue.</p>
+    <a class="btn btn-primary" href="{% url 'accounts:login' %}">Go to sign in <i class="bi bi-arrow-right ms-1"></i></a>
+</section>
+{% endblock %}

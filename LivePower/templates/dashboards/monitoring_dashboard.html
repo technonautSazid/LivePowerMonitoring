@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Monitoring Team Dashboard | Live Power Monitoring System{% endblock %}
+{% block content %}
+    {% include "dashboards/dashboard_home.html" %}
+    <div class="row g-3 metric-grid">
+        {% include "dashboards/partials/metric_card.html" with card_title="Monitoring overview" card_value="No data available" card_note="Monitoring is under development" card_icon="bi-display" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Feeder performance" card_value="No data available" card_note="No operational readings are shown" card_icon="bi-graph-up" card_tone="tone-teal" only %}
+        {% include "dashboards/partials/metric_card.html" with card_title="Outage analysis" card_value="No data available" card_note="Outage analysis is under development" card_icon="bi-lightning-charge" card_tone="tone-amber" only %}
+    </div>
+    <div class="row g-3 dashboard-panels">
+        <div class="col-lg-8">
+            <section class="content-panel h-100">
+                <div class="panel-heading"><div><span class="panel-kicker">MONITORING</span><h2>Feeder performance overview</h2></div><i class="bi bi-activity panel-heading-icon" aria-hidden="true"></i></div>
+                <div class="chart-placeholder"><div class="chart-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="chart-empty"><i class="bi bi-graph-up" aria-hidden="true"></i><strong>No data available</strong><span>No live sensor readings are shown in this phase.</span></div></div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="content-panel h-100">
+                <div class="panel-heading"><div><span class="panel-kicker">REPORTING</span><h2>Outage analysis</h2></div></div>
+                <div class="empty-state"><span class="empty-state-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span><strong>Module under development</strong><span>Reports and outage analysis are not available yet.</span></div>
+                <a class="panel-footer-link" href="{% url 'dashboard:reports' %}">Go to Reports &amp; Analytics <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </section>
+        </div>
+    </div>
+{% endblock %}

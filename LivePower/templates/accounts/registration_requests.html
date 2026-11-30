@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Registration Requests | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">ADMINISTRATION / ACCESS CONTROL</span>
+        <h1>Registration requests</h1>
+        <p>Review public account requests before granting system access.</p>
+    </div>
+    <span class="placeholder-state"><span class="placeholder-state-dot"></span>Administrator review</span>
+</div>
+<section class="content-panel user-management-panel" aria-labelledby="registrationRequestsTitle">
+    <div class="user-table-heading">
+        <div><h2 id="registrationRequestsTitle">Submitted requests</h2><p>Approving a request creates an active account with the requested role.</p></div>
+        <span class="table-security"><i class="bi bi-shield-lock" aria-hidden="true"></i>Restricted access</span>
+    </div>
+    <div class="user-filters" role="search" aria-label="Filter registration requests">
+        <label class="user-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search registration requests</span>
+            <input id="registrationRequestSearch" type="search" placeholder="Search name, username, email or phone" autocomplete="off" aria-controls="registrationRequestTable">
+        </label>
+        <label class="filter-select">
+            <span class="visually-hidden">Filter by requested role</span>
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <select id="registrationRoleFilter" aria-label="Filter requests by role">
+                <option value="">All roles</option>
+                <option value="agm_dgm">AGM / DGM</option>
+                <option value="electrical_engineer">Electrical Engineer</option>
+                <option value="field_technician">Line Man / Field Technician</option>
+                <option value="customer_support_officer">Customer Support Officer</option>
+                <option value="electricity_consumer">Electricity Consumer / Customer</option>
+                <option value="monitoring_team">Monitoring Team</option>
+            </select>
+        </label>
+        <label class="filter-select">
+            <span class="visually-hidden">Filter by request status</span>
+            <i class="bi bi-funnel" aria-hidden="true"></i>
+            <select id="registrationStatusFilter" aria-label="Filter requests by status">
+                <option value="">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </select>
+        </label>
+    </div>
+    <div class="table-responsive user-table-wrap">
+        <table class="table user-table registration-request-table align-middle" id="registrationRequestTable">
+            <thead>
+                <tr><th scope="col">Applicant</th><th scope="col">Email / phone</th><th scope="col">Requested role</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for registration in registration_requests %}
+                    <tr data-registration-row data-search="{{ registration.full_name }} {{ registration.username }} {{ registration.email }} {{ registration.phone_number }}" data-role="{{ registration.requested_role }}" data-status="{{ registration.status }}">
+                        <td>
+                            <span class="table-user">
+                                <span class="table-user-avatar" aria-hidden="true">{{ registration.full_name|first|upper }}</span>
+                                <span><strong>{{ registration.full_name }}</strong><small>{{ registration.username }}</small></span>
+                            </span>
+                        </td>
+                        <td class="request-contact"><span>{{ registration.email }}</span><small>{{ registration.phone_number }}</small></td>
+                        <td><span class="role-badge">{{ registration.get_requested_role_display }}</span></td>
+                        <td class="request-date">{{ registration.created_at|date:"M j, Y" }}<small>{{ registration.created_at|time:"H:i" }}</small></td>
+                        <td><span class="status-badge status-{{ registration.status }}"><span class="status-dot"></span>{{ registration.get_status_display }}</span></td>
+                        <td class="request-actions">
+                            <a class="btn btn-sm btn-outline-secondary edit-user-button" href="{% url 'accounts:registration_request_detail' registration.pk %}" aria-label="View request from {{ registration.username }}">View</a>
+                            {% if registration.status == "pending" %}
+                                <form method="post" action="{% url 'accounts:approve_registration_request' registration.pk %}" data-confirm-action data-confirm-message="Approve this request and create an active user account?">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-success request-action-button" type="submit">Approve</button>
+                                </form>
+                                <form method="post" action="{% url 'accounts:reject_registration_request' registration.pk %}" data-confirm-action data-confirm-message="Reject this registration request?">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger request-action-button" type="submit">Reject</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td class="table-empty" colspan="6"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><strong>No registration requests</strong><span>Public requests will appear here for review.</span></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="filter-empty d-none" id="registrationRequestFilterEmpty" role="status" aria-hidden="true">No registration requests match these filters.</div>
+    <div class="user-table-footer"><span>Pending requests do not create active user accounts.</span><span class="table-footer-mark"><i class="bi bi-lock-fill" aria-hidden="true"></i>Secure review queue</span></div>
+</section>
+{% endblock %}
