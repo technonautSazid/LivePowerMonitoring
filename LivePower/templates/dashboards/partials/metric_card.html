@@ -5,7 +5,7 @@
             <span class="metric-context">Phase 1</span>
         </div>
         <span class="metric-label">{{ card_title }}</span>
-        <strong class="metric-value">{{ card_value|default:"No data available" }}</strong>
+        <strong class="metric-value">{{ card_value|default_if_none:"No data available" }}</strong>
         <span class="metric-note">{{ card_note|default:"Module under development" }}</span>
     </article>
 </div>

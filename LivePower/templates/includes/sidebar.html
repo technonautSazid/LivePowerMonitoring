@@ -17,11 +17,25 @@
                 <i class="bi bi-person-vcard" aria-hidden="true"></i><span>Profile</span>
             </a>
             {% if is_system_administrator %}
-                <a class="sidebar-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %}is-active{% endif %}" href="{% url 'accounts:user_list' %}" {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %}aria-current="page"{% endif %}>
-                    <i class="bi bi-people" aria-hidden="true"></i><span>User Management</span>
+                <a class="sidebar-link {% if 'database' in request.resolver_match.url_name %}is-active{% endif %}" href="{% url 'dashboard:database_management' %}">
+                    <i class="bi bi-database-gear" aria-hidden="true"></i><span>Database Management</span>
+                </a>
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'organization_list' or request.resolver_match.url_name == 'organization_create' or request.resolver_match.url_name == 'organization_detail' or request.resolver_match.url_name == 'organization_update' or request.resolver_match.url_name == 'organization_toggle' or request.resolver_match.url_name == 'organization_area_office_create' or request.resolver_match.url_name == 'headquarters' or request.resolver_match.url_name == 'headquarters_delete' or request.resolver_match.url_name == 'area_office_list' or request.resolver_match.url_name == 'area_office_create' or request.resolver_match.url_name == 'area_office_detail' or request.resolver_match.url_name == 'area_office_update' or request.resolver_match.url_name == 'area_office_toggle' or request.resolver_match.url_name == 'area_office_delete' %}is-active{% endif %}" href="{% url 'dashboard:organization_list' %}">
+                    <i class="bi bi-diagram-3" aria-hidden="true"></i><span>Organization</span>
+                </a>
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' or request.resolver_match.url_name == 'employee_promote' or request.resolver_match.url_name == 'employee_promotion_history' or request.resolver_match.url_name == 'promotion_history' %}is-active{% endif %}" href="{% url 'accounts:user_list' %}" {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' or request.resolver_match.url_name == 'employee_promote' or request.resolver_match.url_name == 'employee_promotion_history' or request.resolver_match.url_name == 'promotion_history' %}aria-current="page"{% endif %}>
+                    <i class="bi bi-people" aria-hidden="true"></i><span>Employee Management</span>
+                </a>
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'consumer_list' or request.resolver_match.url_name == 'consumer_detail' or request.resolver_match.url_name == 'consumer_update' %}is-active{% endif %}" href="{% url 'accounts:consumer_list' %}" {% if request.resolver_match.url_name == 'consumer_list' or request.resolver_match.url_name == 'consumer_detail' or request.resolver_match.url_name == 'consumer_update' %}aria-current="page"{% endif %}>
+                    <i class="bi bi-person-badge" aria-hidden="true"></i><span>Consumer Management</span>
                 </a>
                 <a class="sidebar-link {% if request.resolver_match.url_name == 'registration_request_list' or request.resolver_match.url_name == 'registration_request_detail' or request.resolver_match.url_name == 'approve_registration_request' or request.resolver_match.url_name == 'reject_registration_request' %}is-active{% endif %}" href="{% url 'accounts:registration_request_list' %}" {% if request.resolver_match.url_name == 'registration_request_list' or request.resolver_match.url_name == 'registration_request_detail' or request.resolver_match.url_name == 'approve_registration_request' or request.resolver_match.url_name == 'reject_registration_request' %}aria-current="page"{% endif %}>
-                    <i class="bi bi-person-lines-fill" aria-hidden="true"></i><span>Registration Requests</span>
+                    <i class="bi bi-person-lines-fill" aria-hidden="true"></i><span>Consumer Requests</span>
+                </a>
+            {% endif %}
+            {% if can_manage_assignments %}
+                <a class="sidebar-link {% if request.resolver_match.url_name == 'assignment_home' or request.resolver_match.url_name == 'agm_area_office_assignments' or request.resolver_match.url_name == 'agm_area_office_assignment_transfer' or request.resolver_match.url_name == 'agm_area_office_assignment_unassign' or request.resolver_match.url_name == 'engineer_area_office_assignments' or request.resolver_match.url_name == 'engineer_area_office_assignment_unassign' or request.resolver_match.url_name == 'engineer_area_office_assignment_transfer' or request.resolver_match.url_name == 'employee_posting_history' or request.resolver_match.url_name == 'employee_posting_timeline' %}is-active{% endif %}" href="{% url 'dashboard:assignment_home' %}">
+                    <i class="bi bi-person-check" aria-hidden="true"></i><span>User Assignments</span>
                 </a>
             {% endif %}
         </nav>

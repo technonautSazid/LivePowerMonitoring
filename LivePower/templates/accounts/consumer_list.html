@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Consumer Management | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">ADMINISTRATION / CONSUMER DIRECTORY</span>
+        <h1>Consumer management</h1>
+        <p>Manage electricity consumer accounts, permanent Consumer Numbers, Area Offices, and Feeder assignments.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'accounts:employee_list' %}">Employee management</a>
+        <a class="btn btn-primary" href="{% url 'accounts:registration_request_list' %}"><i class="bi bi-person-lines-fill me-1" aria-hidden="true"></i>Consumer requests ({{ counts.pending_requests }} pending)</a>
+    </div>
+</div>
+
+<div class="row g-3 metric-grid">
+    {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Total consumers" card_value=counts.total card_note="Registered consumer profiles" card_icon="bi-people" card_tone="tone-blue" only %}
+    {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Approved consumers" card_value=counts.approved card_note="Active feeder & consumer number" card_icon="bi-person-check" card_tone="tone-teal" only %}
+    {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Migration review" card_value=counts.migration_review card_note="Awaiting Area Office & Feeder" card_icon="bi-exclamation-circle" card_tone="tone-amber" only %}
+    {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Pending requests" card_value=counts.pending_requests card_note="Awaiting administrator approval" card_icon="bi-hourglass-split" card_tone="tone-violet" only %}
+</div>
+
+<section class="content-panel user-management-panel mb-4" aria-labelledby="consumersTitle">
+    <div class="user-table-heading">
+        <div><h2 id="consumersTitle">Consumer accounts</h2><p>Consumer Numbers are permanent once generated during first feeder assignment.</p></div>
+        <span class="table-security"><i class="bi bi-shield-lock" aria-hidden="true"></i>Administrator access</span>
+    </div>
+    <form method="get" class="user-filters" role="search" aria-label="Filter consumers">
+        <label class="user-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search consumers</span>
+            <input type="search" name="search" value="{{ search }}" placeholder="Search Consumer Number, name, mobile, Area Office or Feeder">
+        </label>
+        <label class="filter-select">
+            <span class="visually-hidden">Filter by category</span>
+            <i class="bi bi-tags" aria-hidden="true"></i>
+            <select name="category" aria-label="Filter consumers by category">
+                <option value="">All categories</option>
+                {% for val, label in category_choices %}
+                    <option value="{{ val }}" {% if category == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="filter-select">
+            <span class="visually-hidden">Filter by status</span>
+            <i class="bi bi-funnel" aria-hidden="true"></i>
+            <select name="status" aria-label="Filter consumers by status">
+                <option value="">All statuses</option>
+                {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="btn btn-outline-primary btn-sm" type="submit">Filter</button>
+        <a class="btn btn-outline-secondary btn-sm" href="{% url 'accounts:consumer_list' %}">Clear</a>
+    </form>
+    <div class="table-responsive user-table-wrap">
+        <table class="table user-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Consumer</th>
+                    <th scope="col">Consumer Number</th>
+                    <th scope="col">Category / Connection</th>
+                    <th scope="col">Load (Req / Sanc)</th>
+                    <th scope="col">Area Office</th>
+                    <th scope="col">Feeder</th>
+                    <th scope="col">Application status</th>
+                    <th scope="col">Account</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for consumer in consumers %}
+                    <tr>
+                        <td>
+                            <span class="table-user">
+                                <span class="table-user-avatar" aria-hidden="true">{{ consumer.user.username|first|upper }}</span>
+                                <span><strong>{{ consumer.user.get_full_name|default:consumer.user.username }}</strong><small>{{ consumer.user.username }} · {{ consumer.user.email|default:"No email" }}</small></span>
+                            </span>
+                        </td>
+                        <td>{% if consumer.consumer_number %}<code>{{ consumer.consumer_number }}</code>{% else %}<span class="text-muted">Not assigned yet</span>{% endif %}<small class="d-block text-muted">{{ consumer.mobile_number|default:"No mobile" }}</small></td>
+                        <td>
+                            {% if consumer.consumer_category %}<strong>{{ consumer.get_consumer_category_display }}</strong>{% else %}<span class="text-muted">Not set</span>{% endif %}
+                            <small class="d-block text-muted">{% if consumer.connection_type %}{{ consumer.get_connection_type_display }}{% else %}—{% endif %}</small>
+                        </td>
+                        <td class="text-nowrap">
+                            <small class="d-block text-muted">Req: {% if consumer.requested_load_kw is not None %}{{ consumer.requested_load_kw }} kW{% else %}—{% endif %}</small>
+                            <strong>Sanc: {% if consumer.sanctioned_load_kw is not None %}{{ consumer.sanctioned_load_kw }} kW{% else %}—{% endif %}</strong>
+                        </td>
+                        <td>{% if consumer.area_office %}{{ consumer.area_office.name }} <small class="d-block"><code>{{ consumer.area_office.code }}</code></small>{% else %}<span class="text-muted">Unassigned</span>{% endif %}</td>
+                        <td>{% if consumer.feeder %}{{ consumer.feeder.name }} <small class="d-block"><code>{{ consumer.feeder.code }}</code></small>{% else %}<span class="text-muted">Unassigned</span>{% endif %}</td>
+                        <td><span class="status-badge status-{% if consumer.application_status == 'approved' %}approved{% elif consumer.application_status == 'rejected' %}rejected{% else %}pending{% endif %}"><span class="status-dot"></span>{{ consumer.get_application_status_display }}</span></td>
+                        <td><span class="status-badge {% if consumer.user.is_active %}status-active{% else %}status-inactive{% endif %}"><span class="status-dot"></span>{% if consumer.user.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:consumer_detail' consumer.pk %}">View</a>
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:consumer_update' consumer.pk %}">Edit / Assign</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9" class="table-empty"><i class="bi bi-people" aria-hidden="true"></i><strong>No consumers match these filters</strong><span>Approve a consumer registration request to add an account.</span></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if consumers.has_other_pages %}
+        <div class="p-3 border-top">
+            <nav aria-label="Consumer pages"><ul class="pagination justify-content-end mb-0">
+                {% if consumers.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ consumers.previous_page_number }}{% if pagination_query %}&{{ pagination_query }}{% endif %}">Previous</a></li>{% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ consumers.number }} of {{ consumers.paginator.num_pages }}</span></li>
+                {% if consumers.has_next %}<li class="page-item"><a class="page-link" href="?page={{ consumers.next_page_number }}{% if pagination_query %}&{{ pagination_query }}{% endif %}">Next</a></li>{% endif %}
+            </ul></nav>
+        </div>
+    {% endif %}
+</section>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <section class="content-panel h-100">
+            <div class="panel-heading">
+                <div><span class="panel-kicker">AWAITING REVIEW</span><h2>Pending consumer requests</h2></div>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:registration_request_list' %}">Review queue</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Applicant</th><th>Area Office</th><th>Submitted</th><th></th></tr></thead>
+                    <tbody>
+                        {% for req in pending_requests %}
+                            <tr>
+                                <td><strong>{{ req.full_name }}</strong><small class="d-block text-muted">{{ req.phone_number }}</small></td>
+                                <td>{% if req.area_office %}{{ req.area_office.name }} (<code>{{ req.area_office.code }}</code>){% else %}—{% endif %}</td>
+                                <td>{{ req.created_at|date:"M j, Y" }}</td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:registration_request_detail' req.pk %}">Assign feeder</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-center py-3 text-muted">No pending consumer requests.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="content-panel h-100">
+            <div class="panel-heading">
+                <div><span class="panel-kicker">DECLINED</span><h2>Rejected applications</h2></div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Applicant</th><th>Reason</th><th>Reviewed</th></tr></thead>
+                    <tbody>
+                        {% for req in rejected_requests %}
+                            <tr>
+                                <td><strong>{{ req.full_name }}</strong><small class="d-block text-muted">{{ req.phone_number }}</small></td>
+                                <td>{{ req.rejection_reason|default:"Not provided"|truncatechars:60 }}</td>
+                                <td>{{ req.reviewed_at|date:"M j, Y"|default:"—" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center py-3 text-muted">No rejected consumer applications.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

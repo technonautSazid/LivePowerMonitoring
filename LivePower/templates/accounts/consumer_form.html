@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Edit Consumer | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">ADMINISTRATION / CONSUMER MANAGEMENT</span>
+        <h1>Edit consumer &amp; assign feeder</h1>
+        <p>{% if consumer.consumer_number %}Permanent Consumer Number: <code>{{ consumer.consumer_number }}</code> (changing Area Office or Feeder will preserve this number).{% else %}Assign an Area Office and Feeder to generate this consumer's permanent 7-digit Consumer Number.{% endif %}</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:consumer_detail' consumer.pk %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to details</a>
+</div>
+<div class="user-form-layout">
+    <section class="content-panel user-form-panel">
+        <div class="user-table-heading">
+            <div>
+                <h2>{{ consumer.user.get_full_name|default:consumer.user.username }}</h2>
+                <p>Username: <code>{{ consumer.user.username }}</code> · Status: {{ consumer.get_application_status_display }}{% if consumer.requested_load_kw is not None %} · Originally requested load: <strong>{{ consumer.requested_load_kw }} kW</strong>{% endif %}</p>
+            </div>
+            <span class="form-lock-icon"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
+        </div>
+        <form
+            method="post"
+            data-validate-form
+            data-register-cascade
+            data-area-office-url="{{ area_office_options_url }}"
+            data-feeder-url="{{ feeder_options_url }}"
+            novalidate
+        >
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="{% if field.name == 'full_address' or field.name == 'application_remarks' %}col-12{% else %}col-md-6{% endif %} form-field-wrap" data-form-field {% if field.errors %}data-invalid="true"{% endif %}>
+                        {% if field.name == "is_active" %}
+                            <div class="form-label">Account status</div>
+                            <label class="active-toggle-row" for="{{ field.id_for_label }}">
+                                {{ field }}<span><strong>Account is active</strong><small>Inactive consumers cannot sign in.</small></span>
+                            </label>
+                        {% else %}
+                            <label class="form-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}{% if field.field.required %}<span class="required-mark" aria-label="required">*</span>{% endif %}
+                            </label>
+                            {% if field.name == "sanctioned_load_kw" %}
+                                <div class="input-group">{{ field }}<span class="input-group-text">kW</span></div>
+                            {% else %}
+                                {{ field }}
+                            {% endif %}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% if field.name == "area_office" %}<div class="form-text" data-register-cascade-message aria-live="polite"></div>{% endif %}
+                            {% if field.name == "feeder" %}<div class="form-text" data-feeder-cascade-message aria-live="polite"></div>{% endif %}
+                        {% endif %}
+                        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-light" href="{% url 'accounts:consumer_detail' consumer.pk %}">Cancel</a>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Save consumer</button>
+            </div>
+        </form>
+    </section>
+    <aside class="form-aside">
+        <div class="form-aside-icon"><i class="bi bi-info-lg" aria-hidden="true"></i></div>
+        <h2>Permanent Consumer Number</h2>
+        <p>The global 7-digit Consumer Number is generated once on first feeder assignment. Reassigning a feeder later updates assignment history without changing the Consumer Number.</p>
+        <div class="form-aside-divider"></div>
+        <div class="form-aside-note"><i class="bi bi-cpu" aria-hidden="true"></i><span>Use ESP32 / MQTT Device ID to link compact hardware telemetry to this consumer record.</span></div>
+    </aside>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/register-cascade.js' %}" defer></script>
+{% endblock %}

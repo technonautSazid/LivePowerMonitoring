@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Request access | Live Power Monitoring System{% endblock %}
+{% block title %}Consumer registration | Live Power Monitoring System{% endblock %}
 {% block content %}
 <section class="login-layout registration-layout" aria-labelledby="registrationTitle">
     <div class="login-visual">
@@ -10,9 +10,9 @@
             <span><strong>LIVE POWER</strong><small>MONITORING SYSTEM</small></span>
         </div>
         <div class="login-visual-copy">
-            <span class="login-eyebrow"><span class="login-eyebrow-dot"></span>REQUEST AUTHORIZED ACCESS</span>
-            <h1>Join the utility workspace.</h1>
-            <p>Submit your details for review. An account is created only after a System Administrator approves your request.</p>
+            <span class="login-eyebrow"><span class="login-eyebrow-dot"></span>ELECTRICITY CONSUMER ACCESS</span>
+            <h1>Join as an electricity consumer.</h1>
+            <p>Submit your details for review. A consumer account is created only after a System Administrator approves your request.</p>
         </div>
         <div class="login-visual-footer"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Requests are reviewed by the System Administrator</span></div>
         <span class="login-orbit login-orbit-one" aria-hidden="true"></span>
@@ -22,13 +22,13 @@
         <div class="login-card registration-card">
             <div class="login-card-heading">
                 <span class="login-card-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
-                <span class="eyebrow">REGISTRATION REQUEST</span>
-                <h2 id="registrationTitle">Request an account</h2>
-                <p>Provide your information and requested role. Your account will remain pending until approved.</p>
+                <span class="eyebrow">CONSUMER REGISTRATION</span>
+                <h2 id="registrationTitle">Request a consumer account</h2>
+                <p>Public registration is available only for Electricity Consumers. Your account will remain pending until approved.</p>
             </div>
             <nav class="auth-tabs" aria-label="Account options">
                 <a class="auth-tab" href="{% url 'accounts:login' %}">Login</a>
-                <a class="auth-tab is-current" href="{% url 'accounts:register' %}" aria-current="page">Register</a>
+                <a class="auth-tab is-current" href="{% url 'accounts:register' %}" aria-current="page">Consumer registration</a>
             </nav>
             {% if form.non_field_errors %}
                 <div class="alert alert-danger login-error" role="alert">
@@ -36,7 +36,7 @@
                     <span>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</span>
                 </div>
             {% endif %}
-            <form method="post" class="registration-form" data-validate-form novalidate>
+            <form method="post" class="registration-form" autocomplete="off" data-validate-form data-register-cascade data-area-office-url="{{ area_office_options_url }}" novalidate>
                 {% csrf_token %}
                 <div class="registration-fields">
                     <div class="registration-field">
@@ -60,7 +60,8 @@
                         {% for error in form.phone_number.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
                     </div>
                     <div class="registration-field registration-field-wide">
-                        <label class="form-label" for="{{ form.requested_role.id_for_label }}">{{ form.requested_role.label }}</label>
+                        <span class="form-label">Account type</span>
+                        <p class="mb-0"><strong>Electricity Consumer / Customer</strong></p>
                         {{ form.requested_role }}
                         {% for error in form.requested_role.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
                     </div>
@@ -80,27 +81,73 @@
                         </div>
                         {% for error in form.confirm_password.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
                     </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.consumer_category.id_for_label }}">{{ form.consumer_category.label }}</label>
+                        {{ form.consumer_category }}
+                        {% for error in form.consumer_category.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.connection_type.id_for_label }}">{{ form.connection_type.label }}</label>
+                        {{ form.connection_type }}
+                        {% for error in form.connection_type.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
                     <div class="registration-field registration-field-wide">
-                        <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }} <span class="optional-label">Optional</span></label>
+                        <label class="form-label" for="{{ form.requested_load_kw.id_for_label }}">{{ form.requested_load_kw.label }}</label>
+                        <div class="input-group">
+                            {{ form.requested_load_kw }}
+                            <span class="input-group-text">kW</span>
+                        </div>
+                        {% if form.requested_load_kw.help_text %}<div class="form-text">{{ form.requested_load_kw.help_text }}</div>{% endif %}
+                        {% for error in form.requested_load_kw.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.headquarters.id_for_label }}">{{ form.headquarters.label }}</label>
+                        {{ form.headquarters }}
+                        {% for error in form.headquarters.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.area_office.id_for_label }}">{{ form.area_office.label }}</label>
+                        {{ form.area_office }}
+                        <div class="form-text" data-register-cascade-message aria-live="polite"></div>
+                        {% for error in form.area_office.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field registration-field-wide">
+                        <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
                         {{ form.address }}
                         {% for error in form.address.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
                     </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.village_locality.id_for_label }}">{{ form.village_locality.label }} <span class="optional-label">Optional</span></label>
+                        {{ form.village_locality }}
+                        {% for error in form.village_locality.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.post_office.id_for_label }}">{{ form.post_office.label }} <span class="optional-label">Optional</span></label>
+                        {{ form.post_office }}
+                        {% for error in form.post_office.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="registration-field">
+                        <label class="form-label" for="{{ form.postal_code.id_for_label }}">{{ form.postal_code.label }} <span class="optional-label">Optional</span></label>
+                        {{ form.postal_code }}
+                        {% for error in form.postal_code.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
                     <div class="registration-field registration-field-wide">
-                        <label class="form-label" for="{{ form.reason.id_for_label }}">{{ form.reason.label }} <span class="optional-label">Optional</span></label>
-                        {{ form.reason }}
-                        {% for error in form.reason.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                        <label class="form-label" for="{{ form.application_remarks.id_for_label }}">{{ form.application_remarks.label }} <span class="optional-label">Optional</span></label>
+                        {{ form.application_remarks }}
+                        {% for error in form.application_remarks.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
                     </div>
                 </div>
                 <button class="btn btn-primary login-submit registration-submit" type="submit">
                     Submit registration request <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </button>
             </form>
-            <div class="login-support"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Public requests cannot create a System Administrator account.</span></div>
-            <div class="login-mobile-brand">Live Power Monitoring System <span>·</span> Request access</div>
+            <div class="login-support"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Employee accounts are created only by the System Administrator.</span></div>
+            <div class="login-mobile-brand">Live Power Monitoring System <span>·</span> Consumer registration</div>
         </div>
     </div>
 </section>
 {% endblock %}
 {% block extra_js %}
     <script src="{% static 'js/login.js' %}" defer></script>
+    <script src="{% static 'js/register-cascade.js' %}" defer></script>
 {% endblock %}

@@ -52,7 +52,11 @@
     .dashboard-panels { row-gap: 11px !important; }
     .content-panel { padding: 16px; }
     .user-management-panel { padding: 0; }
-    .user-table-heading { align-items: flex-start; padding: 16px; }
+    .user-form-panel { padding: 0 15px 16px; }
+    .user-form-panel .user-table-heading { margin: 0 -15px 16px; }
+    .user-table-heading { align-items: flex-start; flex-wrap: wrap; padding: 16px; }
+    .history-panel-actions { width: 100%; }
+    .history-panel-actions .btn { flex: 1 1 auto; }
     .table-security { max-width: 115px; white-space: normal; }
     .user-filters { display: grid; grid-template-columns: 1fr 1fr; padding: 11px 13px; }
     .user-search { grid-column: 1 / -1; }

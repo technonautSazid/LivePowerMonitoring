@@ -28,7 +28,7 @@
             </div>
             <nav class="auth-tabs" aria-label="Account options">
                 <a class="auth-tab is-current" href="{% url 'accounts:login' %}" aria-current="page">Login</a>
-                <a class="auth-tab" href="{% url 'accounts:register' %}">Register</a>
+                <a class="auth-tab" href="{% url 'accounts:register' %}">Consumer registration</a>
             </nav>
             {% if form.non_field_errors %}
                 <div class="alert alert-danger login-error" role="alert">
@@ -71,7 +71,7 @@
                     Sign in <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </button>
             </form>
-            <div class="login-support"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Need access? Contact your System Administrator.</span></div>
+            <div class="login-support"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Employee accounts are created by the System Administrator. Electricity consumers can request access through Consumer registration.</span></div>
             <div class="login-mobile-brand">Live Power Monitoring System <span>·</span> Secure sign in</div>
         </div>
     </div>

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment_title }} | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">ACCESS CONTROL</span><h1>{{ assignment_title }}</h1><p>Manage access for <strong>{{ target_user.get_full_name|default:target_user.username }}</strong> ({{ target_user.get_role_display }} · <code>{{ target_user.employee_id }}</code>).</p></div>
+</div>
+{% if assignment_warnings %}
+<section class="alert alert-warning" role="alert" aria-labelledby="assignmentWarningTitle">
+    <h2 class="h5" id="assignmentWarningTitle"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>Review assignment conflicts</h2>
+    <p>These assignments overlap with existing access. Review the affected officers and offices before confirming.</p>
+    {% for warning in assignment_warnings %}
+        {% if warning.kind == "shared_area_office" %}
+            <div class="mb-3">
+                <strong>{{ warning.office.name }} (<code>{{ warning.office.code }}</code>) is assigned to multiple officers:</strong>
+                <ul class="mb-0">
+                    {% for officer in warning.officers %}
+                        <li>{{ officer.get_full_name|default:officer.username }} — Employee/User ID <code>{{ officer.employee_id }}</code> ({{ officer.get_role_display }})</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% else %}
+            <div class="mb-3">
+                <strong>{{ warning.officer.get_full_name|default:warning.officer.username }} (Employee/User ID <code>{{ warning.officer.employee_id }}</code>) already has active access and is being assigned another Area Office:</strong>
+                <ul class="mb-0">
+                    {% for office in warning.offices %}
+                        <li>{{ office.name }} — <code>{{ office.code }}</code></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endfor %}
+</section>
+{% endif %}
+<section class="content-panel">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            {% if field.name != "area_offices" or selected_headquarters or show_area_offices %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+            {% endif %}
+        {% endfor %}
+        {% if assignment_warnings %}
+            <input type="hidden" name="conflict_confirmation" value="{{ assignment_confirmation }}">
+            <div class="form-check mb-3">
+                <input class="form-check-input" id="confirmConflicts" type="checkbox" name="confirm_conflicts" value="yes" required>
+                <label class="form-check-label" for="confirmConflicts">I reviewed the warnings and explicitly approve these assignments.</label>
+            </div>
+            <button class="btn btn-warning" type="submit">Confirm Assignment</button>
+        {% else %}
+            <button class="btn btn-primary" type="submit">Save assignments</button>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+    </form>
+</section>
+{% if is_agm_assignment %}
+<section class="content-panel mt-3">
+    <div class="panel-heading">
+        <div><span class="panel-kicker">ASSIGNMENT HISTORY</span><h2>Area Office assignments</h2></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Area Office</th><th>Office Code</th><th>Headquarters</th><th>Status</th><th>Conflict</th><th></th></tr></thead>
+            <tbody>
+            {% for assignment in assignment_history %}
+                <tr>
+                    <td>{{ assignment.area_office.name }}</td>
+                    <td><code>{{ assignment.area_office.code }}</code></td>
+                    <td>{{ assignment.area_office.headquarters.name }}</td>
+                    <td><span class="badge text-bg-{% if assignment.is_active %}success{% else %}secondary{% endif %}">{% if assignment.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                    <td>
+                        {% if assignment.is_active and assignment.active_officer_count > 1 %}
+                            <i class="bi bi-exclamation-triangle-fill text-warning" role="img" aria-label="Warning: assigned to multiple active officers"></i>
+                            <span class="visually-hidden">Assigned to multiple active officers</span>
+                        {% else %}<span class="text-muted">—</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if assignment.is_active %}
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:agm_area_office_assignment_transfer' target_user.pk assignment.pk %}">Transfer</a>
+                            <form method="post" action="{% url 'dashboard:agm_area_office_assignment_unassign' target_user.pk assignment.pk %}" class="d-inline" onsubmit="return confirm('Unassign this Area Office from this officer?');">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Unassign</button>
+                            </form>
+                        {% elif assignment.area_office.is_active and assignment.area_office.headquarters.is_active and assignment.area_office.headquarters.organization.is_active %}
+                            <a class="btn btn-sm btn-outline-success" href="{% url 'dashboard:agm_area_office_assignments' target_user.pk %}?headquarters={{ assignment.area_office.headquarters_id }}&amp;reactivate={{ assignment.area_office_id }}">Reactivate</a>
+                        {% else %}
+                            <span class="text-muted">Office inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center py-4">No Area Office assignment history.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% elif is_engineer_area_office_assignment %}
+<section class="content-panel mt-3">
+    <div class="panel-heading">
+        <div><span class="panel-kicker">ASSIGNMENT HISTORY</span><h2>Area Office postings</h2></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Area Office</th><th>Office Code</th><th>Headquarters</th><th>Status</th><th>Conflict</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for assignment in assignment_history %}
+                <tr>
+                    <td>{{ assignment.area_office.name }}</td>
+                    <td><code>{{ assignment.area_office.code }}</code></td>
+                    <td>{{ assignment.area_office.headquarters.name }}</td>
+                    <td><span class="badge text-bg-{% if assignment.is_active %}success{% else %}secondary{% endif %}">{% if assignment.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                    <td>
+                        {% if assignment.is_active and assignment.active_engineer_count > 1 %}
+                            <i class="bi bi-exclamation-triangle-fill text-warning" role="img" aria-label="Warning: assigned to multiple Engineers"></i>
+                            <span class="visually-hidden">Assigned to multiple Engineers</span>
+                        {% else %}<span class="text-muted">—</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if assignment.is_active %}
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:engineer_area_office_assignment_transfer' target_user.pk assignment.pk %}">Transfer</a>
+                            <form method="post" action="{% url 'dashboard:engineer_area_office_assignment_unassign' target_user.pk assignment.pk %}" class="d-inline" onsubmit="return confirm('Unassign this Area Office from this Engineer?');">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Unassign</button>
+                            </form>
+                        {% else %}
+                            <span class="text-muted">History retained</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center py-4">No Area Office assignment history.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

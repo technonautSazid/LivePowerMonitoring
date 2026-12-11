@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Protected Headquarters Deletion | Database Management{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">SUPERUSER-ONLY WORKFLOW</span><h1>Permanently delete headquarters?</h1><p>This operation cannot be undone.</p></div>
+</div>
+<section class="content-panel">
+    <p>You are about to permanently delete <strong>{{ headquarters.name }}</strong> (<code>{{ headquarters.code }}</code>) for {{ headquarters.organization.name }}.</p>
+    <p class="text-danger">Area offices that depend on this headquarters prevent deletion. Deleting it leaves the PBS organization without a headquarters until one is configured again.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit" onclick="return confirm('Permanently delete this headquarters?');">Permanently delete headquarters</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:database_table_list' 'core.Headquarters' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

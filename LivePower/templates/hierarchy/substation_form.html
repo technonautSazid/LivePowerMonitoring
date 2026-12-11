@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if is_create %}Add{% else %}Edit{% endif %} Substation | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">NETWORK HIERARCHY</span><h1>{% if is_create %}Add Substation{% else %}Edit {{ substation.name }}{% endif %}</h1>{% if not is_create %}<p>Generated code: <code>{{ substation.code }}</code></p>{% endif %}</div>
+</div>
+<section class="content-panel">
+    {% if is_create and not has_parent_choices %}<div class="alert alert-warning">No active Area Offices are available in your authorized scope.</div>{% endif %}
+    <form method="post" novalidate{% if is_create %} data-hierarchy-cascade data-headquarters-url="{{ headquarters_options_url }}" data-area-office-url="{{ area_office_options_url }}"{% endif %}>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        {% if is_create %}<div class="form-text mb-3" data-cascade-message role="status" aria-live="polite"></div>{% endif %}
+        <button class="btn btn-primary" type="submit">{% if is_create %}Create substation{% else %}Save changes{% endif %}</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:substations' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}
+{% block extra_js %}
+    {{ block.super }}
+    {% if is_create %}<script src="{% static 'js/hierarchy-cascade.js' %}" defer></script>{% endif %}
+{% endblock %}

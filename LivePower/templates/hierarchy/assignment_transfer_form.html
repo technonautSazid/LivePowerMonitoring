@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Transfer Employee Posting | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">EMPLOYEE POSTING</span>
+        <h1>Transfer Assignment</h1>
+        <p>{{ employee.get_full_name|default:employee.username }} · <code>{{ employee.employee_id }}</code></p>
+    </div>
+</div>
+<section class="content-panel mb-3">
+    <p class="mb-1"><strong>Current posting:</strong> {{ source_name }} (<code>{{ source_code }}</code>)</p>
+    <p class="mb-0"><strong>Assignment:</strong> {{ source_assignment.start_date|date:"Y-m-d"|default:"Start date unavailable" }}</p>
+</section>
+{% if assignment_warnings %}
+<section class="alert alert-warning" role="alert" aria-labelledby="assignmentWarningTitle">
+    <h2 class="h5" id="assignmentWarningTitle"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>Review assignment conflicts</h2>
+    <p>Review the affected offices and officers before confirming this transfer.</p>
+    {% for warning in assignment_warnings %}
+        {% if warning.kind == "shared_area_office" %}
+            <div class="mb-3">
+                <strong>{{ warning.office.name }} (<code>{{ warning.office.code }}</code>) is assigned to multiple officers:</strong>
+                <ul class="mb-0">
+                    {% for officer in warning.officers %}
+                        <li>{{ officer.get_full_name|default:officer.username }} — Employee/User ID <code>{{ officer.employee_id }}</code></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% else %}
+            <div class="mb-3">
+                <strong>{{ warning.officer.get_full_name|default:warning.officer.username }} (Employee/User ID <code>{{ warning.officer.employee_id }}</code>) has multiple active Area Offices:</strong>
+                <ul class="mb-0">
+                    {% for office in warning.offices %}
+                        <li>{{ office.name }} — <code>{{ office.code }}</code></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endfor %}
+</section>
+{% endif %}
+<section class="content-panel">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        {% if assignment_warnings %}
+            <input type="hidden" name="conflict_confirmation" value="{{ assignment_confirmation }}">
+            <div class="form-check mb-3">
+                <input class="form-check-input" id="confirmConflicts" type="checkbox" name="confirm_conflicts" value="yes" required>
+                <label class="form-check-label" for="confirmConflicts">I reviewed the warnings and explicitly approve this transfer.</label>
+            </div>
+            <button class="btn btn-warning" type="submit">Confirm Transfer</button>
+        {% else %}
+            <button class="btn btn-primary" type="submit">Save Transfer</button>
+        {% endif %}
+        <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

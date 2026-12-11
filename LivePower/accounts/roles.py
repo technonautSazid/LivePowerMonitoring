@@ -1,9 +1,11 @@
-from .models import User
+from .models import MANAGEMENT_ROLES, User
 
 
 ROLE_DASHBOARD_URLS = {
     User.Role.SYSTEM_ADMINISTRATOR: "dashboard:admin",
-    User.Role.AGM_DGM: "dashboard:agm",
+    User.Role.ASSISTANT_GENERAL_MANAGER: "dashboard:agm",
+    User.Role.DEPUTY_GENERAL_MANAGER: "dashboard:agm",
+    User.Role.GENERAL_MANAGER: "dashboard:agm",
     User.Role.ELECTRICAL_ENGINEER: "dashboard:engineer",
     User.Role.FIELD_TECHNICIAN: "dashboard:technician",
     User.Role.CUSTOMER_SUPPORT_OFFICER: "dashboard:support",
@@ -13,7 +15,7 @@ ROLE_DASHBOARD_URLS = {
 
 MODULES = (
     ("substations", "Substation Management"),
-    ("feeders", "Feeder Monitoring"),
+    ("feeders", "Feeder Management"),
     ("faults", "Fault Management"),
     ("maintenance", "Maintenance Management"),
     ("complaints", "Customer Complaints"),
@@ -26,44 +28,44 @@ MODULES = (
 MODULE_ACCESS = {
     "substations": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.ELECTRICAL_ENGINEER,
     },
     "feeders": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.ELECTRICAL_ENGINEER,
         User.Role.FIELD_TECHNICIAN,
         User.Role.MONITORING_TEAM,
     },
     "faults": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.ELECTRICAL_ENGINEER,
         User.Role.FIELD_TECHNICIAN,
         User.Role.MONITORING_TEAM,
     },
     "maintenance": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.ELECTRICAL_ENGINEER,
         User.Role.FIELD_TECHNICIAN,
     },
     "complaints": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.CUSTOMER_SUPPORT_OFFICER,
         User.Role.ELECTRICITY_CONSUMER,
     },
     "billing": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.CUSTOMER_SUPPORT_OFFICER,
         User.Role.ELECTRICITY_CONSUMER,
     },
     "notifications": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.ELECTRICAL_ENGINEER,
         User.Role.FIELD_TECHNICIAN,
         User.Role.CUSTOMER_SUPPORT_OFFICER,
@@ -72,13 +74,13 @@ MODULE_ACCESS = {
     },
     "reports": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.ELECTRICAL_ENGINEER,
         User.Role.MONITORING_TEAM,
     },
     "settings": {
         User.Role.SYSTEM_ADMINISTRATOR,
-        User.Role.AGM_DGM,
+        *MANAGEMENT_ROLES,
         User.Role.ELECTRICAL_ENGINEER,
         User.Role.ELECTRICITY_CONSUMER,
     },

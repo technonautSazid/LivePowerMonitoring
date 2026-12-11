@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ config.label }} | Database Management{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="page-heading-copy"><span class="eyebrow">DATABASE MANAGEMENT</span><h1>{% if is_create %}Add{% else %}Edit{% endif %} {{ config.label }}</h1></div></div>
+<section class="content-panel">
+    <form method="post" novalidate>{% csrf_token %}
+        {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}</div>{% endfor %}
+        <button class="btn btn-primary" type="submit">Save record</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:database_table_list' model_key %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

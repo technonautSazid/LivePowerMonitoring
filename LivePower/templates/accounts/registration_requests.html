@@ -1,17 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Registration Requests | Live Power Monitoring System{% endblock %}
+{% block title %}Consumer Registration Requests | Live Power Monitoring System{% endblock %}
 {% block content %}
 <div class="page-heading">
     <div class="page-heading-copy">
-        <span class="eyebrow">ADMINISTRATION / ACCESS CONTROL</span>
-        <h1>Registration requests</h1>
-        <p>Review public account requests before granting system access.</p>
+        <span class="eyebrow">ADMINISTRATION / CONSUMER ACCESS</span>
+        <h1>Consumer registration requests</h1>
+        <p>Review consumer applications, verify residential addresses, and assign feeders before approval.</p>
     </div>
-    <span class="placeholder-state"><span class="placeholder-state-dot"></span>Administrator review</span>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'accounts:consumer_list' %}">Consumer management</a>
+        <span class="placeholder-state"><span class="placeholder-state-dot"></span>Administrator review</span>
+    </div>
 </div>
 <section class="content-panel user-management-panel" aria-labelledby="registrationRequestsTitle">
     <div class="user-table-heading">
-        <div><h2 id="registrationRequestsTitle">Submitted requests</h2><p>Approving a request creates an active account with the requested role.</p></div>
+        <div><h2 id="registrationRequestsTitle">Submitted requests</h2><p>Approving a consumer request creates an active Electricity Consumer account. Employee accounts are created from User Management.</p></div>
         <span class="table-security"><i class="bi bi-shield-lock" aria-hidden="true"></i>Restricted access</span>
     </div>
     <div class="user-filters" role="search" aria-label="Filter registration requests">
@@ -25,7 +28,10 @@
             <i class="bi bi-person-badge" aria-hidden="true"></i>
             <select id="registrationRoleFilter" aria-label="Filter requests by role">
                 <option value="">All roles</option>
-                <option value="agm_dgm">AGM / DGM</option>
+                <option value="designation_review_required">Designation review required</option>
+                <option value="assistant_general_manager">AGM</option>
+                <option value="deputy_general_manager">DGM</option>
+                <option value="general_manager">GM</option>
                 <option value="electrical_engineer">Electrical Engineer</option>
                 <option value="field_technician">Line Man / Field Technician</option>
                 <option value="customer_support_officer">Customer Support Officer</option>
@@ -47,37 +53,64 @@
     <div class="table-responsive user-table-wrap">
         <table class="table user-table registration-request-table align-middle" id="registrationRequestTable">
             <thead>
-                <tr><th scope="col">Applicant</th><th scope="col">Email / phone</th><th scope="col">Requested role</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th></tr>
+                <tr>
+                    <th scope="col">Applicant</th>
+                    <th scope="col">Mobile / Email</th>
+                    <th scope="col">Category / Load</th>
+                    <th scope="col">PBS / Headquarters</th>
+                    <th scope="col">Area Office</th>
+                    <th scope="col">Full address</th>
+                    <th scope="col">Submitted</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
             </thead>
             <tbody>
                 {% for registration in registration_requests %}
-                    <tr data-registration-row data-search="{{ registration.full_name }} {{ registration.username }} {{ registration.email }} {{ registration.phone_number }}" data-role="{{ registration.requested_role }}" data-status="{{ registration.status }}">
+                    <tr data-registration-row data-search="{{ registration.full_name }} {{ registration.username }} {{ registration.email }} {{ registration.phone_number }} {{ registration.get_consumer_category_display }} {{ registration.get_connection_type_display }} {{ registration.area_office.name|default:'' }} {{ registration.area_office.code|default:'' }} {{ registration.address }}" data-role="{{ registration.requested_role }}" data-status="{{ registration.status }}">
                         <td>
                             <span class="table-user">
                                 <span class="table-user-avatar" aria-hidden="true">{{ registration.full_name|first|upper }}</span>
                                 <span><strong>{{ registration.full_name }}</strong><small>{{ registration.username }}</small></span>
                             </span>
                         </td>
-                        <td class="request-contact"><span>{{ registration.email }}</span><small>{{ registration.phone_number }}</small></td>
-                        <td><span class="role-badge">{{ registration.get_requested_role_display }}</span></td>
+                        <td class="request-contact"><span>{{ registration.phone_number }}</span><small>{{ registration.email }}</small></td>
+                        <td>
+                            {% if registration.consumer_category %}
+                                <strong>{{ registration.get_consumer_category_display }}</strong>
+                                <small class="d-block text-muted">{% if registration.requested_load_kw is not None %}{{ registration.requested_load_kw }} kW{% endif %}{% if registration.connection_type %} · {{ registration.get_connection_type_display }}{% endif %}</small>
+                            {% else %}
+                                <span class="text-muted">Not specified</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if registration.headquarters %}
+                                <strong>{{ registration.headquarters.organization.code }}</strong>
+                                <small class="d-block text-muted">{{ registration.headquarters.name }} (<code>{{ registration.headquarters.code }}</code>)</small>
+                            {% else %}
+                                <span class="text-muted">Legacy request</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if registration.area_office %}
+                                <strong>{{ registration.area_office.name }}</strong>
+                                <small class="d-block"><code>{{ registration.area_office.code }}</code></small>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ registration.address|default:"Not provided"|truncatechars:55 }}</td>
                         <td class="request-date">{{ registration.created_at|date:"M j, Y" }}<small>{{ registration.created_at|time:"H:i" }}</small></td>
                         <td><span class="status-badge status-{{ registration.status }}"><span class="status-dot"></span>{{ registration.get_status_display }}</span></td>
                         <td class="request-actions">
-                            <a class="btn btn-sm btn-outline-secondary edit-user-button" href="{% url 'accounts:registration_request_detail' registration.pk %}" aria-label="View request from {{ registration.username }}">View</a>
-                            {% if registration.status == "pending" %}
-                                <form method="post" action="{% url 'accounts:approve_registration_request' registration.pk %}" data-confirm-action data-confirm-message="Approve this request and create an active user account?">
-                                    {% csrf_token %}
-                                    <button class="btn btn-sm btn-outline-success request-action-button" type="submit">Approve</button>
-                                </form>
-                                <form method="post" action="{% url 'accounts:reject_registration_request' registration.pk %}" data-confirm-action data-confirm-message="Reject this registration request?">
-                                    {% csrf_token %}
-                                    <button class="btn btn-sm btn-outline-danger request-action-button" type="submit">Reject</button>
-                                </form>
+                            {% if registration.status == "pending" and not registration.is_consumer_request %}
+                                <span class="badge text-bg-secondary" title="Employee registration is disabled">Employee request disabled</span>
                             {% endif %}
+                            <a class="btn btn-sm btn-outline-primary edit-user-button" href="{% url 'accounts:registration_request_detail' registration.pk %}" aria-label="View request from {{ registration.username }}">{% if registration.status == "pending" and registration.is_consumer_request %}Review &amp; assign feeder{% else %}View{% endif %}</a>
                         </td>
                     </tr>
                 {% empty %}
-                    <tr><td class="table-empty" colspan="6"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><strong>No registration requests</strong><span>Public requests will appear here for review.</span></td></tr>
+                    <tr><td class="table-empty" colspan="9"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><strong>No registration requests</strong><span>Consumer requests will appear here for review.</span></td></tr>
                 {% endfor %}
             </tbody>
         </table>

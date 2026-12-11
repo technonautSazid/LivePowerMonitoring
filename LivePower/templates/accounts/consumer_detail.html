@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ consumer.user.get_full_name|default:consumer.user.username }} | Consumer Details{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">ADMINISTRATION / CONSUMER DETAILS</span>
+        <h1>{{ consumer.user.get_full_name|default:consumer.user.username }}</h1>
+        <p>{% if consumer.consumer_number %}Official Consumer Number: <code>{{ consumer.consumer_number }}</code>{% else %}No Official Consumer Number generated yet ({{ consumer.get_application_status_display }}){% endif %}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'accounts:consumer_list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to consumers</a>
+        <a class="btn btn-primary" href="{% url 'accounts:consumer_update' consumer.pk %}"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit / Assign feeder</a>
+    </div>
+</div>
+
+<section class="content-panel mb-3">
+    <div class="row g-3">
+        <div class="col-md-4"><small class="text-muted d-block">Official Consumer Number</small><strong>{% if consumer.consumer_number %}<code>{{ consumer.consumer_number }}</code>{% else %}Pending feeder assignment{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Application status</small><span class="status-badge status-{% if consumer.application_status == 'approved' %}approved{% elif consumer.application_status == 'rejected' %}rejected{% else %}pending{% endif %}">{{ consumer.get_application_status_display }}</span></div>
+        <div class="col-md-4"><small class="text-muted d-block">Account status</small><span class="status-badge {% if consumer.user.is_active %}status-active{% else %}status-inactive{% endif %}">{% if consumer.user.is_active %}Active{% else %}Inactive{% endif %}</span></div>
+        <div class="col-md-4"><small class="text-muted d-block">Username</small><strong>{{ consumer.user.username }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Mobile number</small><strong>{{ consumer.mobile_number|default:"Not provided" }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Email address</small><strong>{{ consumer.user.email|default:"Not provided" }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Consumer category</small><strong>{% if consumer.consumer_category %}{{ consumer.get_consumer_category_display }}{% else %}Not specified{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Connection type</small><strong>{% if consumer.connection_type %}{{ consumer.get_connection_type_display }}{% else %}Not specified{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Requested electrical load</small><strong>{% if consumer.requested_load_kw is not None %}{{ consumer.requested_load_kw }} kW{% else %}Not specified{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Sanctioned electrical load</small><strong>{% if consumer.sanctioned_load_kw is not None %}{{ consumer.sanctioned_load_kw }} kW{% else %}Not sanctioned yet{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">PBS Headquarters</small><strong>{% if consumer.headquarters %}{{ consumer.headquarters.name }} (<code>{{ consumer.headquarters.code }}</code>){% else %}Not assigned{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Area Office</small><strong>{% if consumer.area_office %}{{ consumer.area_office.name }} (<code>{{ consumer.area_office.code }}</code>){% else %}Not assigned{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Assigned Feeder</small><strong>{% if consumer.feeder %}{{ consumer.feeder.name }} (<code>{{ consumer.feeder.code }}</code>){% else %}Not assigned{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">ESP32 / MQTT Device ID</small><strong>{% if consumer.device_identifier %}<code>{{ consumer.device_identifier }}</code>{% else %}Not mapped{% endif %}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Village / Locality</small><strong>{{ consumer.village_locality|default:"Not provided" }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Post office / Postal code</small><strong>{{ consumer.post_office|default:"—" }} {% if consumer.postal_code %}({{ consumer.postal_code }}){% endif %}</strong></div>
+        <div class="col-12"><small class="text-muted d-block">Full residential address</small>{{ consumer.full_address|default:"Not provided"|linebreaksbr }}</div>
+        <div class="col-12"><small class="text-muted d-block">Application remarks</small>{{ consumer.application_remarks|default:"Not provided"|linebreaksbr }}</div>
+    </div>
+</section>
+
+<section class="content-panel user-management-panel">
+    <div class="user-table-heading history-panel-heading">
+        <div><span class="panel-kicker">FEEDER &amp; OFFICE HISTORY</span><h2>Assignment history</h2></div>
+    </div>
+    <div class="table-responsive user-table-wrap">
+        <table class="table user-table align-middle">
+            <thead><tr><th>Area Office</th><th>Feeder</th><th>Assigned at</th><th>Released at</th><th>Assigned by</th><th>Status</th><th>Remarks</th></tr></thead>
+            <tbody>
+                {% for row in assignment_history %}
+                    <tr>
+                        <td>{{ row.area_office.name }} (<code>{{ row.area_office.code }}</code>)</td>
+                        <td>{{ row.feeder.name }} (<code>{{ row.feeder.code }}</code>)</td>
+                        <td>{{ row.assigned_at|date:"Y-m-d H:i" }}</td>
+                        <td>{{ row.released_at|date:"Y-m-d H:i"|default:"Current" }}</td>
+                        <td>{{ row.assigned_by.get_full_name|default:row.assigned_by.username|default:"System" }}</td>
+                        <td><span class="badge text-bg-{% if row.is_active %}success{% else %}secondary{% endif %}">{% if row.is_active %}Active{% else %}Previous{% endif %}</span></td>
+                        <td>{{ row.remarks|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No feeder assignments recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

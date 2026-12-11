@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ feeder.name }} | Live Power Monitoring System{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">{{ feeder.substation.area_office.headquarters.organization.name }}</li><li class="breadcrumb-item">{{ feeder.substation.area_office.headquarters.name }}</li><li class="breadcrumb-item">{{ feeder.substation.area_office.name }}</li><li class="breadcrumb-item"><a href="{% url 'dashboard:substation_detail' feeder.substation.pk %}">{{ feeder.substation.name }}</a></li><li class="breadcrumb-item active" aria-current="page">{{ feeder.name }}</li></ol></nav>
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">FEEDER</span><h1>{{ feeder.name }}</h1><p><code>{{ feeder.code }}</code></p></div>
+    {% if can_manage %}<a class="btn btn-outline-primary" href="{% url 'dashboard:feeder_update' feeder.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>{% endif %}
+</div>
+<section class="content-panel mb-3">
+    <div class="row g-3">
+        <div class="col-md-4"><small class="text-muted d-block">PBS Organization</small><strong>{{ feeder.substation.area_office.headquarters.organization.name }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Headquarters</small><strong>{{ feeder.substation.area_office.headquarters.name }}</strong><span class="d-block"><code class="small">{{ feeder.substation.area_office.headquarters.code }}</code></span></div>
+        <div class="col-md-4"><small class="text-muted d-block">Area Office</small><strong>{{ feeder.substation.area_office.name }}</strong><span class="d-block"><code class="small">{{ feeder.substation.area_office.code }}</code></span></div>
+        <div class="col-md-4"><small class="text-muted d-block">Substation</small><strong>{{ feeder.substation.name }} ({{ feeder.substation.code }})</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Status</small>{% if feeder.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</div>
+        <div class="col-12"><small class="text-muted d-block">Description</small>{{ feeder.description|default:'Not provided'|linebreaksbr }}</div>
+    </div>
+</section>
+{% if can_manage %}
+    <form method="post" action="{% url 'dashboard:feeder_toggle' feeder.pk %}">
+        {% csrf_token %}
+        <button class="btn {% if feeder.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit" onclick="return confirm('Are you sure you want to {% if feeder.is_active %}deactivate{% else %}activate{% endif %} this feeder?');">{% if feeder.is_active %}Deactivate{% else %}Activate{% endif %} feeder</button>
+    </form>
+{% endif %}
+{% endblock %}

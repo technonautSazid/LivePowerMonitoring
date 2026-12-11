@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     document.querySelectorAll("[data-validate-form]").forEach((form) => {
-        form.querySelectorAll("[data-invalid='true'] input, [data-invalid='true'] select").forEach((field) => {
+        form.querySelectorAll("[data-invalid='true'] input, [data-invalid='true'] select, [data-invalid='true'] textarea").forEach((field) => {
             field.classList.add("is-invalid");
         });
 

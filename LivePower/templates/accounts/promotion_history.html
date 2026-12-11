@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Promotion history | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">EMPLOYEE MANAGEMENT</span>
+        {% if employee %}
+            <h1>{{ employee.get_full_name|default:employee.username }} — Promotion History</h1>
+            <p>{{ employee.get_role_display }} · Employee ID <code>{{ employee.employee_id }}</code> · Permanent employee number <code>{{ employee.employee_number|stringformat:"05d" }}</code></p>
+        {% else %}
+            <h1>Promotion History</h1>
+            <p>Search employee designation changes and their effective dates.</p>
+        {% endif %}
+    </div>
+    {% if employee %}
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{% url 'accounts:user_update' employee.pk %}">Employee details</a>
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard:employee_posting_timeline' employee.pk %}">Posting history</a>
+            {% if employee.role != "system_administrator" and employee.role != "electricity_consumer" %}
+                <a class="btn btn-primary" href="{% url 'accounts:employee_promote' employee.pk %}">Record promotion</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <a class="btn btn-outline-secondary" href="{% url 'accounts:user_list' %}">Employee management</a>
+    {% endif %}
+</div>
+{% if form %}
+    <section class="content-panel mb-3">
+        <form method="get" class="row g-3 align-items-end" role="search" aria-label="Filter promotion history">
+            {% for field in form %}
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+                </div>
+            {% endfor %}
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-outline-primary" type="submit">Filter history</button>
+                <a class="btn btn-outline-secondary" href="{% url 'accounts:promotion_history' %}">Clear</a>
+            </div>
+            {% if form.non_field_errors %}<div class="col-12"><div class="alert alert-danger mb-0">{{ form.non_field_errors }}</div></div>{% endif %}
+        </form>
+    </section>
+{% endif %}
+<section class="content-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    {% if not employee %}<th>Employee</th><th>Current Employee ID</th>{% endif %}
+                    <th>Effective date</th>
+                    <th>Previous designation / ID</th>
+                    <th>New designation / ID</th>
+                    <th>Recorded date</th>
+                    <th>Administrator</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                    <tr>
+                        {% if not employee %}
+                            <td><a href="{% url 'accounts:employee_promotion_history' record.employee.pk %}">{{ record.employee.get_full_name|default:record.employee.username }}</a></td>
+                            <td><code>{{ record.employee.employee_id }}</code></td>
+                        {% endif %}
+                        <td>{{ record.effective_date|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if record.previous_designation %}{{ record.previous_designation }}{% else %}Initial designation{% endif %}
+                            <span class="d-block">{% if record.previous_employee_id %}<code>{{ record.previous_employee_id }}</code>{% else %}—{% endif %}</span>
+                        </td>
+                        <td>{{ record.get_new_designation_display }}<span class="d-block"><code>{{ record.new_employee_id }}</code></span></td>
+                        <td>{{ record.recorded_at|date:"Y-m-d H:i" }}</td>
+                        <td>{{ record.recorded_by.get_full_name|default:record.recorded_by.username }}</td>
+                        <td>{{ record.remarks|default:"—"|linebreaksbr }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="{% if employee %}6{% else %}8{% endif %}" class="text-center py-4">No promotion history matches these filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

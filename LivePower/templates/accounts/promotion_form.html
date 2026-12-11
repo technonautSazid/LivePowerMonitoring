@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Record promotion | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">EMPLOYEE MANAGEMENT / PROMOTION</span>
+        <h1>{% if employee.role == "designation_review_required" %}Review designation{% else %}Record promotion{% endif %}</h1>
+        <p>{{ employee.get_full_name|default:employee.username }} · Current designation: {{ employee.get_role_display }} · Employee ID <code>{{ employee.employee_id }}</code></p>
+        <p>Permanent employee number: <code>{{ employee.employee_number|stringformat:"05d" }}</code>. It will not change.</p>
+        {% if employee.role == "designation_review_required" %}<p class="text-warning">Choose the verified AGM, DGM, or GM designation from authoritative records. The migration intentionally did not infer it.</p>{% endif %}
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:user_update' employee.pk %}">Back to employee</a>
+</div>
+<section class="content-panel">
+    <form method="post" data-validate-form novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="row g-3">
+            {% for field in form %}
+                <div class="col-md-6 form-field-wrap" data-form-field {% if field.errors %}data-invalid="true"{% endif %}>
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark" aria-label="required">*</span>{% endif %}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-light" href="{% url 'accounts:user_update' employee.pk %}">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save promotion</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

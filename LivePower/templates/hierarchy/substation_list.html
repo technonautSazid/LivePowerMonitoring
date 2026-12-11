@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Substations | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">NETWORK HIERARCHY</span><h1>Substations</h1><p>Browse substations within your authorized Area Offices.</p></div>
+    {% if can_manage %}<a class="btn btn-primary" href="{% url 'dashboard:substation_create' %}"><i class="bi bi-plus-lg me-1"></i>Add substation</a>{% endif %}
+</div>
+<section class="content-panel">
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-8"><input class="form-control" type="search" name="search" value="{{ search }}" placeholder="Search substation, code, Area Office or PBS"></div>
+        <div class="col-md-2"><select class="form-select" name="status"><option value="">All status</option><option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>{% if can_manage %}<option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>{% endif %}</select></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Search</button></div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Substation</th><th>Code</th><th>Organization hierarchy</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for substation in substations %}
+                <tr>
+                    <td><strong>{{ substation.name }}</strong></td>
+                    <td><code>{{ substation.code }}</code></td>
+                    <td>{{ substation.area_office.headquarters.organization.name }} / {{ substation.area_office.headquarters.name }} / {{ substation.area_office.name }}</td>
+                    <td>{% if substation.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:substation_detail' substation.pk %}">View</a>
+                        {% if can_manage %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:substation_update' substation.pk %}">Edit</a>{% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center py-4">No substations are available in this scope.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if substations.has_other_pages %}
+        <nav aria-label="Substation pages"><ul class="pagination justify-content-end">
+            {% if substations.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ substations.previous_page_number }}&search={{ search|urlencode }}&status={{ status|urlencode }}">Previous</a></li>{% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ substations.number }} of {{ substations.paginator.num_pages }}</span></li>
+            {% if substations.has_next %}<li class="page-item"><a class="page-link" href="?page={{ substations.next_page_number }}&search={{ search|urlencode }}&status={{ status|urlencode }}">Next</a></li>{% endif %}
+        </ul></nav>
+    {% endif %}
+</section>
+{% endblock %}

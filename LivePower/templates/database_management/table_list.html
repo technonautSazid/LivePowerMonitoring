@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load discovery_tags %}
+{% block title %}{{ config.label }} | Database Management{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">DATABASE MANAGEMENT</span><h1>{{ config.label }}</h1><p>{{ entry.table_name }} · <code>{{ model_key }}</code></p></div>
+    {% if config.allow_create %}<a class="btn btn-primary" href="{% url 'dashboard:database_table_create' model_key %}"><i class="bi bi-plus-lg me-1"></i>Add record</a>{% else %}<span class="badge text-bg-secondary align-self-start">View only</span>{% endif %}
+</div>
+<section class="content-panel">
+    <form method="get" class="row g-3 mb-3 align-items-end" role="search" aria-label="Filter {{ config.label }}">
+        {% for field in filter_form %}
+            <div class="col-md-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Filter</button>
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard:database_table_list' model_key %}">Clear</a>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr>{% for field_name in config.fields %}<th>{{ field_name|field_label:config }}</th>{% endfor %}<th></th></tr></thead>
+            <tbody>
+            {% for record in records %}
+                <tr>{% for field_name in config.fields %}<td>{{ record|getattr_field:field_name|default:"-" }}</td>{% endfor %}
+                    <td class="text-end">
+                        {% if config.allow_view %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:database_table_detail' model_key record.pk %}">View</a>{% endif %}
+                        {% if config.allow_edit %}<a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:database_table_update' model_key record.pk %}">Edit</a>{% endif %}
+                        {% if config.allow_delete %}<form method="post" action="{% url 'dashboard:database_table_delete' model_key record.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Delete this record?');">Delete</button></form>{% endif %}
+                        {% if config.allow_superuser_delete and user.is_superuser %}
+                            {% if model_key == 'core.PBSOrganization' %}<a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard:protected_organization_delete' record.pk %}">Protected delete</a>
+                            {% elif model_key == 'core.Headquarters' %}<a class="btn btn-sm btn-outline-danger" href="{% url 'dashboard:protected_headquarters_delete' record.pk %}">Protected delete</a>{% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}<tr><td colspan="{{ config.fields|length|add:1 }}" class="text-center py-4">No records found.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if records.has_other_pages %}
+        <nav aria-label="{{ config.label }} pages"><ul class="pagination justify-content-end mb-0 mt-3">
+            {% if records.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ records.previous_page_number }}{% if pagination_query %}&{{ pagination_query }}{% endif %}">Previous</a></li>{% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ records.number }} of {{ records.paginator.num_pages }}</span></li>
+            {% if records.has_next %}<li class="page-item"><a class="page-link" href="?page={{ records.next_page_number }}{% if pagination_query %}&{{ pagination_query }}{% endif %}">Next</a></li>{% endif %}
+        </ul></nav>
+    {% endif %}
+</section>
+{% endblock %}

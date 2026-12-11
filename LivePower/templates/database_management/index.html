@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Database Management | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">SYSTEM ADMINISTRATION</span><h1>Database Management</h1><p>Reviewed Django models and live record counts.</p></div>
+</div>
+<section class="content-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Table</th><th>Model</th><th>Status</th><th>Record count</th><th></th></tr></thead>
+            <tbody>
+            {% for item in table_items %}
+                <tr>
+                    <td><strong>{{ item.config.label }}</strong><br><small class="text-muted">{{ item.entry.table_name }}</small></td>
+                    <td><code>{{ item.entry.model_key }}</code></td>
+                    <td>
+                        {% if item.entry.status == 'pending' %}<span class="badge text-bg-warning">Pending Review</span>
+                        {% elif item.entry.status == 'approved' %}<span class="badge text-bg-success">Approved</span>
+                        {% elif item.entry.status == 'unavailable' %}<span class="badge text-bg-secondary">Unavailable</span>
+                        {% else %}<span class="badge text-bg-danger">Rejected</span>{% endif %}
+                    </td>
+                    <td>{% if item.count is not None %}{{ item.count }}{% else %}<span class="text-muted">Unavailable</span>{% endif %}</td>
+                    <td class="text-end">
+                        {% if item.entry.status == 'pending' %}
+                            <form method="post" action="{% url 'dashboard:discovered_model_approve' item.entry.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+                            <form method="post" action="{% url 'dashboard:discovered_model_reject' item.entry.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+                        {% elif item.entry.status == 'approved' %}
+                            <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:database_table_list' item.entry.model_key %}">{% if item.config.allow_create or item.config.allow_edit or item.config.allow_delete %}Manage records{% else %}View records{% endif %}</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center py-4">No allowlisted database models are registered.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

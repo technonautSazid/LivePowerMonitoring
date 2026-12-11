@@ -4,16 +4,42 @@
     {% include "dashboards/dashboard_home.html" %}
     <div class="consumer-profile content-panel">
         <span class="consumer-profile-icon"><i class="bi bi-person-circle" aria-hidden="true"></i></span>
-        <div class="consumer-profile-copy"><span class="panel-kicker">CONSUMER PROFILE</span><h2>{{ user.get_full_name|default:user.username }}</h2><p>{{ user.email|default:"No email address provided" }}</p></div>
+        <div class="consumer-profile-copy">
+            <span class="panel-kicker">CONSUMER PROFILE</span>
+            <h2>{{ user.get_full_name|default:user.username }}</h2>
+            <p>{{ user.email|default:"No email address provided" }}</p>
+            {% if consumer_profile %}
+                <p class="mb-0 mt-1">
+                    Consumer Number: {% if consumer_profile.consumer_number %}<code>{{ consumer_profile.consumer_number }}</code>{% else %}<span class="text-warning">Pending feeder assignment</span>{% endif %}
+                    {% if consumer_profile.consumer_category %} · Category: <strong>{{ consumer_profile.get_consumer_category_display }}</strong>{% endif %}
+                    {% if consumer_profile.connection_type %} · {{ consumer_profile.get_connection_type_display }}{% endif %}
+                    {% if consumer_profile.area_office %} · Area Office: {{ consumer_profile.area_office.name }} (<code>{{ consumer_profile.area_office.code }}</code>){% endif %}
+                    {% if consumer_profile.feeder %} · Feeder: {{ consumer_profile.feeder.name }} (<code>{{ consumer_profile.feeder.code }}</code>){% endif %}
+                </p>
+                {% if consumer_profile.requested_load_kw is not None or consumer_profile.sanctioned_load_kw is not None %}
+                    <p class="mb-0 mt-1">
+                        Requested load: <strong>{% if consumer_profile.requested_load_kw is not None %}{{ consumer_profile.requested_load_kw }} kW{% else %}—{% endif %}</strong>
+                        · Sanctioned load: <strong>{% if consumer_profile.sanctioned_load_kw is not None %}{{ consumer_profile.sanctioned_load_kw }} kW{% else %}Pending{% endif %}</strong>
+                    </p>
+                {% endif %}
+            {% endif %}
+        </div>
         <span class="role-badge ms-auto">{{ user.get_role_display }}</span>
     </div>
+    {% if consumer_profile and not consumer_profile.is_approved %}
+        <div class="alert alert-warning" role="status">
+            Your consumer account is currently <strong>{{ consumer_profile.get_application_status_display }}</strong>. Approved consumer services (billing and complaints) will unlock once an administrator assigns your Area Office and Feeder.
+        </div>
+    {% endif %}
     <div class="row g-3 dashboard-panels">
         {% include "dashboards/partials/metric_card.html" with card_title="Electricity consumption" card_value="No data available" card_note="Consumption data is not available in Phase 1" card_icon="bi-lightning" card_tone="tone-blue" only %}
         {% include "dashboards/partials/metric_card.html" with card_title="Current bill" card_value="No data available" card_note="Billing is under development" card_icon="bi-receipt" card_tone="tone-amber" only %}
         {% include "dashboards/partials/metric_card.html" with card_title="Payment history" card_value="No data available" card_note="Payment records are not available" card_icon="bi-credit-card" card_tone="tone-teal" only %}
     </div>
+    {% if not consumer_profile or consumer_profile.is_approved %}
     <section class="content-panel consumer-action-panel">
         <div><span class="panel-kicker">NEED ASSISTANCE?</span><h2>Customer complaints</h2><p>Complaint submission is planned for a future phase.</p></div>
         <a class="btn btn-outline-primary" href="{% url 'dashboard:complaints' %}"><i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>View complaints module</a>
     </section>
+    {% endif %}
 {% endblock %}

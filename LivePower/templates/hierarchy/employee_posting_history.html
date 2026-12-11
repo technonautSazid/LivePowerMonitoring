@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{% if employee %}{{ employee.get_full_name|default:employee.username }} Posting Timeline{% else %}Employee Posting History{% endif %} | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy">
+        <span class="eyebrow">ORGANIZATION MANAGEMENT</span>
+        {% if employee %}
+            <h1>{{ employee.get_full_name|default:employee.username }} Posting Timeline</h1>
+            <p>{{ employee.get_role_display }} · Employee/User ID <code>{{ employee.employee_id }}</code></p>
+        {% else %}
+            <h1>Employee Posting History</h1>
+            <p>Historical and current Area Office assignments.</p>
+        {% endif %}
+    </div>
+    {% if employee %}
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard:employee_posting_history' %}">Back to history</a>
+            <a class="btn btn-outline-secondary" href="{% url 'accounts:employee_promotion_history' employee.pk %}">Promotion history</a>
+            <a class="btn btn-outline-secondary" href="{% url 'accounts:user_update' employee.pk %}">Employee details</a>
+        </div>
+    {% else %}
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:assignment_home' %}">Current Assignments</a>
+    {% endif %}
+</div>
+
+{% if employee %}
+    <section class="content-panel mb-3">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="{{ form.sort.id_for_label }}">{{ form.sort.label }}</label>
+                {{ form.sort }}
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-outline-primary" type="submit">Update order</button>
+            </div>
+        </form>
+    </section>
+{% else %}
+    <section class="content-panel mb-3">
+        <form method="get" class="row g-3 align-items-end" role="search" aria-label="Filter employee posting history">
+            {% for field in form %}
+                <div class="col-md-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+                </div>
+            {% endfor %}
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-outline-primary" type="submit">Filter history</button>
+                <a class="btn btn-outline-secondary" href="{% url 'dashboard:employee_posting_history' %}">Clear</a>
+            </div>
+        </form>
+    </section>
+{% endif %}
+
+<section class="content-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    {% if not employee %}<th>Employee</th><th>Employee/User ID</th>{% endif %}
+                    <th>Role</th>
+                    <th>Posting</th>
+                    <th>Code</th>
+                    <th>Effective start</th>
+                    <th>Release / transfer</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Transfer reason / remarks</th>
+                    <th>Recorded by</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for record in records %}
+                <tr>
+                    {% if not employee %}
+                        <td><a href="{% url 'dashboard:employee_posting_timeline' record.user.pk %}"><strong>{{ record.user.get_full_name|default:record.user.username }}</strong></a></td>
+                        <td><code>{{ record.user.employee_id|default:"Unavailable" }}</code></td>
+                    {% endif %}
+                    <td>{{ record.user.get_role_display }}</td>
+                    <td>
+                        <strong>{{ record.posting_name }}</strong>
+                        <span class="text-muted d-block">{{ record.posting_type }}{% if record.parent_name %} · {{ record.parent_name }}{% endif %}</span>
+                    </td>
+                    <td><code>{{ record.posting_code }}</code></td>
+                    <td>{% if record.start_date %}{{ record.start_date|date:"Y-m-d" }}{% else %}<span class="text-muted">Unavailable</span>{% endif %}</td>
+                    <td>{% if record.end_date %}{{ record.end_date|date:"Y-m-d" }}{% elif record.is_active %}<span class="text-muted">Current</span>{% else %}<span class="text-muted">Unavailable</span>{% endif %}</td>
+                    <td>{{ record.duration }}</td>
+                    <td>
+                        {% if record.is_active %}
+                            <span class="badge text-bg-success">Current</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Previous</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if record.transfer_reason %}<strong>{{ record.transfer_reason }}</strong>{% endif %}
+                        {% if record.remarks %}<span class="d-block">{{ record.remarks }}</span>{% endif %}
+                        {% if not record.transfer_reason and not record.remarks %}<span class="text-muted">—</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if record.assigned_by %}{{ record.assigned_by.get_full_name|default:record.assigned_by.username }}{% else %}<span class="text-muted">Unavailable</span>{% endif %}
+                        {% if record.released_by %}<span class="d-block text-muted">Released by {{ record.released_by.get_full_name|default:record.released_by.username }}</span>{% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="{% if employee %}9{% else %}11{% endif %}" class="text-center py-4">No posting records match these filters.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

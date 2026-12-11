@@ -7,8 +7,57 @@
     <div>
         <h2>{{ user.get_full_name|default:user.username }}</h2>
         <p class="text-secondary mb-3">{{ user.email|default:"No email address provided" }}</p>
+        {% if user.role == "electricity_consumer" %}
+            {% if consumer_profile %}
+                <p class="mb-2">Official Consumer Number: {% if consumer_profile.consumer_number %}<code>{{ consumer_profile.consumer_number }}</code>{% else %}<span class="text-warning">Pending feeder assignment</span>{% endif %}</p>
+                <p class="mb-2">Consumer category: {% if consumer_profile.consumer_category %}{{ consumer_profile.get_consumer_category_display }}{% else %}Not specified{% endif %}{% if consumer_profile.connection_type %} · Connection type: {{ consumer_profile.get_connection_type_display }}{% endif %}</p>
+                <p class="mb-2">Requested load: {% if consumer_profile.requested_load_kw is not None %}<strong>{{ consumer_profile.requested_load_kw }} kW</strong>{% else %}Not specified{% endif %} · Sanctioned load: {% if consumer_profile.sanctioned_load_kw is not None %}<strong>{{ consumer_profile.sanctioned_load_kw }} kW</strong>{% else %}Pending approval{% endif %}</p>
+                <p class="mb-2">Area Office: {% if consumer_profile.area_office %}{{ consumer_profile.area_office.name }} (<code>{{ consumer_profile.area_office.code }}</code>){% else %}Not assigned{% endif %}</p>
+                <p class="mb-2">Assigned Feeder: {% if consumer_profile.feeder %}{{ consumer_profile.feeder.name }} (<code>{{ consumer_profile.feeder.code }}</code>){% else %}Not assigned{% endif %}</p>
+                <p class="mb-2">Mobile number: {{ consumer_profile.mobile_number|default:"Not provided" }}</p>
+                <p class="mb-3">Address: {{ consumer_profile.full_address|default:"Not provided"|linebreaksbr }}</p>
+            {% else %}
+                <p class="mb-2">Mobile number: {{ user.mobile_number|default:"Not provided" }}</p>
+                <p class="mb-3">Address: {{ user.address|default:"Not provided"|linebreaksbr }}</p>
+            {% endif %}
+        {% else %}
+            <p class="mb-2">Employee/User ID: <code>{{ user.employee_id }}</code></p>
+            {% if user.role != "system_administrator" %}
+                <p class="mb-2">Permanent employee number: <code>{{ user.employee_number|stringformat:"05d" }}</code></p>
+            {% endif %}
+            <p class="mb-2">Mobile number: {{ user.mobile_number|default:"Not provided" }}</p>
+            <p class="mb-3">Address: {{ user.address|default:"Not provided"|linebreaksbr }}</p>
+        {% endif %}
         <span class="role-badge">{{ user.get_role_display }}</span>
         <span class="status-badge {% if user.is_active %}status-active{% else %}status-inactive{% endif %}">{% if user.is_active %}Active{% else %}Inactive{% endif %}</span>
     </div>
 </div>
+{% if user.role != "electricity_consumer" and user.role != "system_administrator" %}
+<section class="content-panel mt-4">
+    <div class="panel-heading">
+        <div><span class="panel-kicker">EMPLOYEE RECORD</span><h2>Promotion history</h2></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Effective date</th><th>Previous designation / ID</th><th>New designation / ID</th><th>Recorded</th><th>Recorded by</th><th>Remarks</th></tr>
+            </thead>
+            <tbody>
+                {% for record in promotion_history %}
+                    <tr>
+                        <td>{{ record.effective_date|date:"Y-m-d" }}</td>
+                        <td>{% if record.previous_designation %}{{ record.previous_designation }}{% else %}Initial designation{% endif %}<br>{% if record.previous_employee_id %}<code>{{ record.previous_employee_id }}</code>{% else %}—{% endif %}</td>
+                        <td>{{ record.get_new_designation_display }}<br><code>{{ record.new_employee_id }}</code></td>
+                        <td>{{ record.recorded_at|date:"Y-m-d H:i" }}</td>
+                        <td>{{ record.recorded_by.get_full_name|default:record.recorded_by.username }}</td>
+                        <td>{{ record.remarks|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center py-4">No promotion history recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
 {% endblock %}

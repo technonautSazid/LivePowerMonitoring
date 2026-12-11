@@ -3,6 +3,13 @@
 {% block content %}
     {% include "dashboards/dashboard_home.html" %}
     <div class="row g-3 metric-grid">
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="PBS organizations" card_value=organization_counts.organizations card_note=organization_counts.active_organizations|stringformat:"s"|add:" active" card_icon="bi-building" card_tone="tone-teal" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Headquarters" card_value=organization_counts.headquarters card_note="Configured headquarters" card_icon="bi-buildings" card_tone="tone-violet" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Area offices" card_value=organization_counts.area_offices card_note=organization_counts.active_area_offices|stringformat:"s"|add:" active" card_icon="bi-pin-map" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Substations" card_value=hierarchy_counts.substations card_note=hierarchy_counts.active_substations|stringformat:"s"|add:" active" card_icon="bi-broadcast-pin" card_tone="tone-teal" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Feeders" card_value=hierarchy_counts.feeders card_note=hierarchy_counts.active_feeders|stringformat:"s"|add:" active" card_icon="bi-diagram-3" card_tone="tone-violet" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Employees" card_value=employee_counts.total card_note=employee_counts.active|stringformat:"s"|add:" active" card_icon="bi-people" card_tone="tone-blue" only %}
+        {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Consumers" card_value=consumer_counts.total card_note=consumer_counts.approved|stringformat:"s"|add:" approved" card_icon="bi-person-badge" card_tone="tone-teal" only %}
         {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Total requests" card_value=registration_request_counts.total card_note="All submitted requests" card_icon="bi-person-lines-fill" card_tone="tone-blue" only %}
         {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Pending requests" card_value=registration_request_counts.pending card_note="Awaiting administrator review" card_icon="bi-hourglass-split" card_tone="tone-amber" only %}
         {% include "dashboards/partials/metric_card.html" with card_column="col-md-6 col-xl-3" card_title="Approved requests" card_value=registration_request_counts.approved card_note="Access has been granted" card_icon="bi-person-check" card_tone="tone-teal" only %}
@@ -12,12 +19,15 @@
         <div class="col-xl-7">
             <section class="content-panel h-100">
                 <div class="panel-heading">
-                    <div><span class="panel-kicker">ACCESS CONTROL</span><h2>User and request management</h2></div>
-                    <a class="btn btn-primary btn-sm" href="{% url 'accounts:user_list' %}"><i class="bi bi-people me-1" aria-hidden="true"></i>Manage users</a>
+                    <div><span class="panel-kicker">ACCESS CONTROL</span><h2>Employee and consumer management</h2></div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary btn-sm" href="{% url 'accounts:user_list' %}"><i class="bi bi-people me-1" aria-hidden="true"></i>Employees</a>
+                        <a class="btn btn-outline-primary btn-sm" href="{% url 'accounts:consumer_list' %}"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Consumers</a>
+                    </div>
                 </div>
-                <p class="panel-description">Manage approved accounts and review public registration requests before account access is granted.</p>
-                <div class="panel-link-row"><span class="panel-icon tone-blue"><i class="bi bi-shield-lock" aria-hidden="true"></i></span><span><strong>Administrator-controlled access</strong><small>Account management is restricted to the System Administrator role.</small></span><i class="bi bi-arrow-up-right ms-auto" aria-hidden="true"></i></div>
-                <a class="panel-link-row registration-dashboard-link" href="{% url 'accounts:registration_request_list' %}"><span class="panel-icon tone-teal"><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span><span><strong>Registration requests</strong><small>{{ registration_request_counts.pending }} pending request{{ registration_request_counts.pending|pluralize }} require review.</small></span><i class="bi bi-arrow-up-right ms-auto" aria-hidden="true"></i></a>
+                <p class="panel-description">Create employee accounts and review Electricity Consumer registration requests with feeder assignment before account access is granted.</p>
+                <a class="panel-link-row registration-dashboard-link" href="{% url 'accounts:consumer_list' %}"><span class="panel-icon tone-blue"><i class="bi bi-person-badge" aria-hidden="true"></i></span><span><strong>Consumer directory</strong><small>{{ consumer_counts.total }} consumer{{ consumer_counts.total|pluralize }} ({{ consumer_counts.migration_review }} awaiting feeder assignment).</small></span><i class="bi bi-arrow-up-right ms-auto" aria-hidden="true"></i></a>
+                <a class="panel-link-row registration-dashboard-link" href="{% url 'accounts:registration_request_list' %}"><span class="panel-icon tone-teal"><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span><span><strong>Consumer registration requests</strong><small>{{ registration_request_counts.pending }} pending request{{ registration_request_counts.pending|pluralize }} require review.</small></span><i class="bi bi-arrow-up-right ms-auto" aria-hidden="true"></i></a>
             </section>
         </div>
         <div class="col-xl-5">

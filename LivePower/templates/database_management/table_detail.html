@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load discovery_tags %}
+{% block title %}View {{ config.label }} Record | Database Management{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">DATABASE MANAGEMENT</span><h1>View {{ config.label }} Record</h1></div>
+</div>
+<section class="content-panel">
+    <dl class="row mb-4">
+        {% for field_name in config.fields %}
+            <dt class="col-md-3">{{ field_name|field_label:config }}</dt>
+            <dd class="col-md-9">{{ record|getattr_field:field_name|default:"-" }}</dd>
+        {% endfor %}
+    </dl>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard:database_table_list' model_key %}">Back</a>
+    {% if config.allow_edit %}<a class="btn btn-primary" href="{% url 'dashboard:database_table_update' model_key record.pk %}">Edit</a>{% endif %}
+    {% if config.allow_delete %}
+        <form method="post" action="{% url 'dashboard:database_table_delete' model_key record.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger" type="submit" onclick="return confirm('Delete this record?');">Delete</button>
+        </form>
+    {% endif %}
+    {% if config.allow_superuser_delete and user.is_superuser %}
+        {% if model_key == 'core.PBSOrganization' %}<a class="btn btn-outline-danger" href="{% url 'dashboard:protected_organization_delete' record.pk %}">Protected delete</a>
+        {% elif model_key == 'core.Headquarters' %}<a class="btn btn-outline-danger" href="{% url 'dashboard:protected_headquarters_delete' record.pk %}">Protected delete</a>{% endif %}
+    {% endif %}
+</section>
+{% endblock %}

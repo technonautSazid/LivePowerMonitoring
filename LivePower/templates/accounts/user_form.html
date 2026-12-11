@@ -1,18 +1,30 @@
 {% extends "base.html" %}
-{% block title %}{% if is_create %}Create user{% else %}Edit user{% endif %} | Live Power Monitoring System{% endblock %}
+{% block title %}{% if is_create %}Create employee{% else %}Edit user{% endif %} | Live Power Monitoring System{% endblock %}
 {% block content %}
 <div class="page-heading">
     <div class="page-heading-copy">
         <span class="eyebrow">ADMINISTRATION / ACCESS CONTROL</span>
-        <h1>{% if is_create %}Create user account{% else %}Edit user account{% endif %}</h1>
-        <p>{% if is_create %}Add an authorized user and assign their system role.{% else %}Update account information, role, or activation status.{% endif %}</p>
+        <h1>{% if is_create %}Create employee account{% else %}Edit user account{% endif %}</h1>
+        <p>{% if is_create %}Add an employee and assign their role. The Employee/User ID is generated automatically and the account is created active.{% else %}Update contact information or activation status. Designation changes must use the promotion workflow.{% endif %}</p>
     </div>
     <a class="btn btn-outline-secondary" href="{% url 'accounts:user_list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to users</a>
 </div>
 <div class="user-form-layout">
     <section class="content-panel user-form-panel">
         <div class="user-table-heading">
-            <div><h2>Account details</h2><p>All changes are processed and validated by Django.</p></div>
+            <div>
+                <h2>Account details</h2>
+                <p>All changes are processed and validated by Django.</p>
+                {% if not is_create %}
+                    <div class="account-meta-list">
+                        <span class="account-meta-item">Employee/User ID: <code>{{ managed_user.employee_id }}</code></span>
+                        <span class="account-meta-item">Permanent employee number: <code>{{ managed_user.employee_number|stringformat:"05d" }}</code></span>
+                        <span class="account-meta-item">Current designation: <strong>{{ managed_user.get_role_display }}</strong></span>
+                        {% if legacy_identifier %}<span class="account-meta-item">Previous Employee ID before format migration: <code>{{ legacy_identifier.previous_employee_id }}</code></span>{% endif %}
+                    </div>
+                    {% if managed_user.role == "designation_review_required" %}<p class="text-warning mb-0 mt-2">Administrator review required: this account was not classified as AGM, DGM, or GM in the existing records. The account is inactive and its assignments are paused.</p>{% endif %}
+                {% endif %}
+            </div>
             <span class="form-lock-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
         </div>
         <form
@@ -25,7 +37,7 @@
             {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
             <div class="row g-3">
                 {% for field in form %}
-                    <div class="col-md-6 form-field-wrap" data-form-field {% if field.errors %}data-invalid="true"{% endif %}>
+                    <div class="{% if field.name == 'address' %}col-12{% else %}col-md-6{% endif %} form-field-wrap" data-form-field {% if field.errors %}data-invalid="true"{% endif %}>
                         {% if field.name == "is_active" %}
                             <div class="form-label">Account status</div>
                             <label class="active-toggle-row" for="{{ field.id_for_label }}">
@@ -44,7 +56,7 @@
             </div>
             <div class="form-actions">
                 <a class="btn btn-light" href="{% url 'accounts:user_list' %}">Cancel</a>
-                <button class="btn btn-primary" type="submit">{% if is_create %}<i class="bi bi-person-plus me-1" aria-hidden="true"></i>Create account{% else %}<i class="bi bi-check2 me-1" aria-hidden="true"></i>Save changes{% endif %}</button>
+                <button class="btn btn-primary" type="submit">{% if is_create %}<i class="bi bi-person-plus me-1" aria-hidden="true"></i>Create employee{% else %}<i class="bi bi-check2 me-1" aria-hidden="true"></i>Save changes{% endif %}</button>
             </div>
         </form>
     </section>
@@ -56,4 +68,37 @@
         <div class="form-aside-note"><i class="bi bi-key" aria-hidden="true"></i><span>Passwords are hashed by Django and are never displayed after account creation.</span></div>
     </aside>
 </div>
+{% if not is_create %}
+    <section class="content-panel user-management-panel mt-4" aria-labelledby="historyDesignationTitle">
+        <div class="user-table-heading history-panel-heading">
+            <div><span class="panel-kicker">EMPLOYEE RECORD</span><h2 id="historyDesignationTitle">History and designation</h2></div>
+            <div class="history-panel-actions">
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:employee_promotion_history' managed_user.pk %}"><i class="bi bi-clock-history me-1" aria-hidden="true"></i>Promotion history</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'dashboard:employee_posting_timeline' managed_user.pk %}"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Posting history</a>
+                {% if managed_user.role != "system_administrator" and managed_user.role != "electricity_consumer" %}
+                    <a class="btn btn-sm btn-primary" href="{% url 'accounts:employee_promote' managed_user.pk %}"><i class="bi bi-award me-1" aria-hidden="true"></i>{% if managed_user.role == "designation_review_required" %}Review designation{% else %}Record promotion{% endif %}</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="table-responsive user-table-wrap">
+            <table class="table user-table align-middle">
+                <thead><tr><th scope="col">Effective date</th><th scope="col">Previous designation / ID</th><th scope="col">New designation / ID</th><th scope="col">Recorded</th><th scope="col">Recorded by</th><th scope="col">Remarks</th></tr></thead>
+                <tbody>
+                    {% for record in promotion_history %}
+                        <tr>
+                            <td class="text-nowrap">{{ record.effective_date|date:"Y-m-d" }}</td>
+                            <td>{% if record.previous_designation %}{{ record.previous_designation }}{% else %}Initial designation{% endif %}<span class="d-block">{% if record.previous_employee_id %}<code>{{ record.previous_employee_id }}</code>{% else %}—{% endif %}</span></td>
+                            <td>{{ record.get_new_designation_display }}<span class="d-block"><code>{{ record.new_employee_id }}</code></span></td>
+                            <td class="text-nowrap">{{ record.recorded_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ record.recorded_by.get_full_name|default:record.recorded_by.username }}</td>
+                            <td>{{ record.remarks|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-center py-4 text-muted">No promotion history recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endif %}
 {% endblock %}

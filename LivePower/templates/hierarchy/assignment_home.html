@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Current Assignments | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">ACCESS CONTROL</span><h1>Current Assignments</h1><p>Review active organizational access and manage employee postings.</p></div>
+    {% if is_system_administrator %}
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" href="{% url 'dashboard:employee_posting_history' %}">Employee Posting History</a>
+            <a class="btn btn-outline-primary" href="{% url 'accounts:promotion_history' %}">Promotion History</a>
+        </div>
+    {% endif %}
+</div>
+{% if is_system_administrator %}
+<section class="content-panel mb-3">
+    <div class="panel-heading"><div><span class="panel-kicker">AREA OFFICE ACCESS</span><h2>AGM / DGM / GM assignments</h2></div></div>
+    <form method="get" class="row g-3 mb-3 align-items-end" role="search" aria-label="Filter AGM, DGM, and GM assignments">
+        {% for field in assignment_filters %}
+            <div class="col-md-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Filter</button>
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard:assignment_home' %}">Clear</a>
+        </div>
+    </form>
+    <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>User</th><th>Employee/User ID</th><th>Email</th><th>Role</th><th>Assigned Area Offices</th><th></th></tr></thead>
+        <tbody>
+        {% for manager in managers %}
+            <tr>
+                <td>
+                    {% if manager.assigned_area_office_count > 1 %}
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-1" role="img" aria-label="Warning: multiple Area Offices assigned"></i>
+                    {% endif %}
+                    <strong>{{ manager.get_full_name|default:manager.username }}</strong>
+                </td>
+                <td><code>{{ manager.employee_id }}</code></td>
+                <td>{{ manager.email|default:'Not provided' }}</td>
+                <td>{{ manager.get_role_display }}</td>
+                <td>
+                    {% for assignment in manager.filtered_area_office_assignments %}
+                        <span class="badge text-bg-light border me-1 mb-1">
+                            {% if assignment.is_active and assignment.active_officer_count > 1 %}
+                                <i class="bi bi-exclamation-triangle-fill text-warning me-1" role="img" aria-label="Warning: assigned to multiple active officers"></i>
+                            {% endif %}
+                            {{ assignment.area_office.name }} ({{ assignment.area_office.code }})
+                            <span class="ms-1 text-{% if assignment.is_active %}success{% else %}secondary{% endif %}">{% if assignment.is_active %}Active{% else %}Inactive{% endif %}</span>
+                        </span>
+                    {% empty %}
+                        <span class="text-muted">No current Area Offices assigned</span>
+                    {% endfor %}
+                </td>
+                <td class="text-end">
+                    {% if manager.is_active %}
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:agm_area_office_assignments' manager.pk %}">Assign Area Offices</a>
+                    {% else %}
+                        <span class="badge text-bg-secondary">Officer inactive</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center py-4">No senior-management officers match these filters.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% else %}
+<section class="content-panel mb-3">
+    <div class="panel-heading"><div><span class="panel-kicker">AUTHORIZED SCOPE</span><h2>Your Area Offices</h2></div></div>
+    <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>Area Office</th><th>Code</th><th>PBS Organization</th><th>Employee/User ID</th></tr></thead>
+        <tbody>
+        {% for office in area_offices %}
+            <tr><td><strong>{{ office.name }}</strong></td><td><code>{{ office.code }}</code></td><td>{{ office.headquarters.organization.name }}</td><td><code>{{ request.user.employee_id }}</code></td></tr>
+        {% empty %}
+            <tr><td colspan="4" class="text-center py-4">No Area Offices are assigned to your account.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endif %}
+{% if is_system_administrator %}
+<section class="content-panel mb-3">
+    <div class="panel-heading">
+        <div><span class="panel-kicker">AREA OFFICE ACCESS</span><h2>Electrical Engineer assignments</h2></div>
+    </div>
+    <form method="get" class="row g-3 mb-3 align-items-end" role="search" aria-label="Filter engineer Area Office assignments">
+        {% for field in engineer_area_office_filters %}
+            <div class="col-md-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Filter</button>
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard:assignment_home' %}">Clear</a>
+        </div>
+    </form>
+    <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>Engineer</th><th>Employee/User ID</th><th>Email</th><th>Role</th><th>Assigned Area Offices</th><th>Assignment actions</th></tr></thead>
+        <tbody>
+        {% for engineer in office_assignment_engineers %}
+            <tr>
+                <td>
+                    {% if engineer.assigned_area_office_count > 1 %}
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-1" role="img" aria-label="Warning: multiple Area Offices assigned"></i>
+                    {% endif %}
+                    <strong>{{ engineer.get_full_name|default:engineer.username }}</strong>
+                </td>
+                <td><code>{{ engineer.employee_id }}</code></td>
+                <td>{{ engineer.email|default:"Not provided" }}</td>
+                <td>{{ engineer.get_role_display }}</td>
+                <td>
+                    {% for assignment in engineer.filtered_area_office_assignments %}
+                        <div class="mb-1">
+                            {% if assignment.is_active and assignment.active_engineer_count > 1 %}
+                                <i class="bi bi-exclamation-triangle-fill text-warning me-1" role="img" aria-label="Warning: Area Office assigned to multiple Engineers"></i>
+                            {% endif %}
+                            <span class="badge text-bg-light border">
+                                {{ assignment.area_office.name }} (<code>{{ assignment.area_office.code }}</code>)
+                                <span class="ms-1 text-{% if assignment.is_active %}success{% else %}secondary{% endif %}">{% if assignment.is_active %}Active{% else %}Inactive{% endif %}</span>
+                            </span>
+                            {% if assignment.is_active %}
+                                <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:engineer_area_office_assignment_transfer' engineer.pk assignment.pk %}">Transfer</a>
+                                <form method="post" action="{% url 'dashboard:engineer_area_office_assignment_unassign' engineer.pk assignment.pk %}" class="d-inline" onsubmit="return confirm('Unassign this Area Office from this Engineer?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Unassign</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <span class="text-muted">No Area Offices assigned</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:engineer_area_office_assignments' engineer.pk %}">Assign Area Offices</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center py-4">No Electrical Engineers match these filters.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endif %}
+{% endblock %}

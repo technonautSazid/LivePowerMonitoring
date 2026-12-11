@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Protected Organization Deletion | Database Management{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">SUPERUSER-ONLY WORKFLOW</span><h1>Permanently delete PBS organization?</h1><p>This operation cannot be undone.</p></div>
+</div>
+<section class="content-panel">
+    <p>You are about to permanently delete <strong>{{ organization.name }}</strong> (<code>{{ organization.code }}</code>).</p>
+    <p class="text-danger">Organizations with protected headquarters or area-office records cannot be deleted. Remove dependent records through their designated protected workflows first.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit" onclick="return confirm('Permanently delete this PBS organization?');">Permanently delete organization</button>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:database_table_list' 'core.PBSOrganization' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

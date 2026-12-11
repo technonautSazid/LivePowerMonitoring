@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Area Offices | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">ORGANIZATION MANAGEMENT</span><h1>Area Offices</h1><p>Manage operational area offices beneath the PBS headquarters.</p></div>
+    <a class="btn btn-primary" href="{% url 'dashboard:area_office_create' %}"><i class="bi bi-plus-lg me-1"></i>Add area office</a>
+</div>
+<section class="content-panel">
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-5"><input class="form-control" type="search" name="search" value="{{ search }}" placeholder="Search name, code or address"></div>
+        <div class="col-md-3"><select class="form-select" name="organization"><option value="">All PBS organizations</option>{% for item in organizations %}<option value="{{ item.pk }}" {% if organization_id == item.pk|stringformat:'s' %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><select class="form-select" name="status"><option value="">All status</option><option value="active" {% if status == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option></select></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Name</th><th>Code</th><th>Headquarters</th><th>Email</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for office in offices %}
+                <tr><td><strong>{{ office.name }}</strong></td><td><code>{{ office.code }}</code></td><td>{{ office.headquarters.name }}<span class="d-block"><code class="small">{{ office.headquarters.code }}</code></span></td><td>{{ office.email|default:'Not provided' }}</td><td>{% if office.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard:area_office_detail' office.pk %}">View</a> <form method="post" action="{% url 'dashboard:area_office_delete' office.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Permanently delete this area office? Dependent records will prevent deletion.');">Delete</button></form></td></tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center py-4">No area offices have been configured.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if offices.has_other_pages %}
+    <nav aria-label="Area office pages"><ul class="pagination justify-content-end">
+        {% if offices.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ offices.previous_page_number }}&search={{ search|urlencode }}&status={{ status|urlencode }}&organization={{ organization_id|urlencode }}">Previous</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ offices.number }} of {{ offices.paginator.num_pages }}</span></li>
+        {% if offices.has_next %}<li class="page-item"><a class="page-link" href="?page={{ offices.next_page_number }}&search={{ search|urlencode }}&status={{ status|urlencode }}&organization={{ organization_id|urlencode }}">Next</a></li>{% endif %}
+    </ul></nav>
+    {% endif %}
+</section>
+{% endblock %}

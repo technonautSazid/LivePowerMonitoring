@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ office.name }} | Live Power Monitoring System{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div class="page-heading-copy"><span class="eyebrow">AREA OFFICE</span><h1>{{ office.name }}</h1><p><code>{{ office.code }}</code> · {{ office.headquarters.name }} (<code>{{ office.headquarters.code }}</code>)</p></div>
+    <a class="btn btn-primary" href="{% url 'dashboard:area_office_update' office.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+</div>
+<section class="content-panel mb-3">
+    <div class="row g-3">
+        <div class="col-md-4"><small class="text-muted d-block">PBS organization</small><strong>{{ office.headquarters.organization.name }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Address</small><strong>{{ office.address|default:'Not provided' }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Phone</small><strong>{{ office.phone|default:'Not provided' }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Email</small><strong>{{ office.email|default:'Not provided' }}</strong></div>
+        <div class="col-md-4"><small class="text-muted d-block">Status</small>{% if office.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</div>
+        <div class="col-12"><small class="text-muted d-block">Description</small>{{ office.description|default:'Not provided'|linebreaksbr }}</div>
+    </div>
+</section>
+<form method="post" action="{% url 'dashboard:area_office_toggle' office.pk %}">
+    {% csrf_token %}
+    <button class="btn {% if office.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit" onclick="return confirm('Are you sure you want to {% if office.is_active %}deactivate{% else %}activate{% endif %} this area office?');">
+        {% if office.is_active %}Deactivate{% else %}Activate{% endif %} area office
+    </button>
+</form>
+<form method="post" action="{% url 'dashboard:area_office_delete' office.pk %}" class="mt-2">
+    {% csrf_token %}
+    <button class="btn btn-outline-danger" type="submit" onclick="return confirm('Permanently delete this area office? Dependent records will prevent deletion.');">
+        Delete area office
+    </button>
+</form>
+{% endblock %}
